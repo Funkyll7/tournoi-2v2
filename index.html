@@ -11,16 +11,24 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="style.css" />
   <script src="config.js"></script>
+  <script src="i18n.js"></script>
   <script src="db.js"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
 <header class="bg-neutral text-neutral-content">
-  <div class="max-w-6xl mx-auto px-5 pt-10 pb-8">
-    <div class="flex items-center gap-2 text-sm uppercase tracking-[.2em] opacity-80 mb-3">
-      <i data-lucide="monitor"></i> Tournoi PC · 2 contre 2
+  <div class="max-w-6xl mx-auto px-5 pt-6 pb-8">
+    <div class="flex justify-end mb-4">
+      <div class="join" id="langSwitch">
+        <button type="button" class="btn btn-xs join-item" data-lang="fr">FR</button>
+        <button type="button" class="btn btn-xs join-item" data-lang="en">EN</button>
+        <button type="button" class="btn btn-xs join-item" data-lang="ar">عربي</button>
+      </div>
     </div>
-    <h1 id="title" class="text-4xl md:text-6xl font-extrabold leading-tight">Tournoi 2v2</h1>
+    <div class="flex items-center gap-2 text-sm uppercase tracking-[.2em] opacity-80 mb-3">
+      <i data-lucide="monitor"></i> <span data-i18n="tag"></span>
+    </div>
+    <h1 id="title" class="text-4xl md:text-6xl font-extrabold leading-tight"></h1>
     <p id="subtitle" class="mt-3 text-lg opacity-80 max-w-2xl"></p>
     <div class="wada-bar mt-6 max-w-xs"><span></span><span></span><span></span></div>
   </div>
@@ -28,119 +36,178 @@
 
 <main class="max-w-6xl mx-auto px-5 pb-16">
   <div id="demoBanner" role="alert" class="alert alert-warning alert-soft mt-6 hidden">
-    <i data-lucide="flask-conical"></i>
-    <span>Mode démo : les inscriptions restent dans ce navigateur. Renseigne Supabase dans <code>config.js</code> pour passer en vrai.</span>
+    <i data-lucide="flask-conical"></i><span data-i18n="demo"></span>
   </div>
 
   <div role="tablist" class="tabs tabs-border mt-6 mb-6">
-    <a role="tab" class="tab tab-active gap-2" data-tab="register"><i data-lucide="user-plus"></i> S'inscrire</a>
-    <a role="tab" class="tab gap-2" data-tab="list"><i data-lucide="users"></i> Les inscrits <span class="badge badge-sm badge-accent" id="countBadge">0</span></a>
+    <a role="tab" class="tab tab-active gap-2" data-tab="register"><i data-lucide="user-plus"></i> <span data-i18n="tab_register"></span></a>
+    <a role="tab" class="tab gap-2" data-tab="list"><i data-lucide="users"></i> <span data-i18n="tab_list"></span> <span class="badge badge-sm badge-accent" id="countBadge">0</span></a>
   </div>
 
   <!-- INSCRIPTION -->
   <section id="tab-register">
     <div id="loginCard" class="paper p-8 max-w-xl hidden">
       <div class="wada-bar mb-5"><span></span><span></span><span></span></div>
-      <h2 class="text-3xl font-extrabold">Connecte-toi pour voter</h2>
-      <p class="ink-muted mt-2 mb-6">Un compte Discord = une inscription. Tu pourras revenir quand tu veux pour modifier ton duo ou ton top 10.</p>
-      <button type="button" id="discordBtn" class="btn btn-lg discord-btn"><i data-lucide="message-circle"></i> Se connecter avec Discord</button>
+      <h2 class="text-3xl font-extrabold" data-i18n="login_title"></h2>
+      <p class="ink-muted mt-2 mb-6" data-i18n="login_text"></p>
+      <button type="button" id="discordBtn" class="btn btn-lg discord-btn"><i data-lucide="message-circle"></i> <span data-i18n="login_btn"></span></button>
       <div id="loginMsg" class="mt-3"></div>
     </div>
 
     <div id="userBar" class="hidden flex flex-wrap items-center gap-3 mb-4">
       <div class="avatar hidden" id="userAvatarWrap"><div class="w-9 rounded-full"><img id="userAvatar" alt="" /></div></div>
-      <span>Connecté en tant que <b id="userName"></b></span>
-      <button type="button" id="logoutBtn" class="btn btn-ghost btn-xs"><i data-lucide="log-out"></i> Déconnexion</button>
+      <span><span data-i18n="signed_in"></span> <b id="userName"></b></span>
+      <button type="button" id="logoutBtn" class="btn btn-ghost btn-xs"><i data-lucide="log-out"></i> <span data-i18n="logout"></span></button>
     </div>
     <div id="alreadyMsg" role="alert" class="alert alert-info alert-soft mb-4 hidden">
-      <i data-lucide="info"></i><span>Tu es déjà inscrit : ton vote est chargé ci-dessous. Modifie ce que tu veux puis clique sur « Mettre à jour mon vote ».</span>
+      <i data-lucide="info"></i><span data-i18n="already"></span>
     </div>
 
     <form id="regForm" class="grid lg:grid-cols-[1fr_340px] gap-6 items-start hidden" autocomplete="off">
       <div class="paper p-6">
         <h2 class="text-2xl font-extrabold flex items-center gap-3 mb-2">
-          <span class="badge badge-primary badge-lg font-sans">1</span> Qui es-tu ?</h2>
-        <div class="grid md:grid-cols-2 gap-x-4">
-          <fieldset class="fieldset">
-            <legend class="fieldset-legend">Ton pseudo *</legend>
-            <label class="input w-full"><i data-lucide="user"></i><input type="text" id="pseudo" maxlength="40" required /></label>
+          <span class="badge badge-primary badge-lg font-sans">1</span> <span data-i18n="step1"></span></h2>
+        <fieldset class="fieldset max-w-md">
+          <legend class="fieldset-legend" data-i18n="pseudo"></legend>
+          <label class="input w-full"><i data-lucide="user"></i><input type="text" id="pseudo" maxlength="40" required /></label>
+        </fieldset>
+
+        <h2 class="text-2xl font-extrabold flex items-center gap-3 mt-8 mb-1">
+          <span class="badge badge-primary badge-lg font-sans">2</span> <span data-i18n="step2"></span></h2>
+        <p class="ink-muted text-sm mb-3" data-i18n="step2_hint"></p>
+        <div class="flex flex-wrap gap-2 mb-4" id="teamModes">
+          <button type="button" class="btn btn-sm" data-mode="create"><i data-lucide="plus"></i> <span data-i18n="mode_create"></span></button>
+          <button type="button" class="btn btn-sm" data-mode="join"><i data-lucide="log-in"></i> <span data-i18n="mode_join"></span></button>
+          <button type="button" class="btn btn-sm" data-mode="none"><i data-lucide="user"></i> <span data-i18n="mode_none"></span></button>
+        </div>
+        <div id="panel-create" class="hidden">
+          <fieldset class="fieldset max-w-md">
+            <legend class="fieldset-legend" data-i18n="team_name"></legend>
+            <label class="input w-full"><i data-lucide="shield"></i><input type="text" id="teamName" maxlength="40" /></label>
           </fieldset>
-          <fieldset class="fieldset">
-            <legend class="fieldset-legend">Pseudo de ton coéquipier *</legend>
-            <label class="input w-full"><i data-lucide="handshake"></i><input type="text" id="partner" maxlength="40" required /></label>
-            <p class="label">Ton duo doit aussi s'inscrire en t'indiquant.</p>
-          </fieldset>
-          <fieldset class="fieldset">
-            <legend class="fieldset-legend">Nom de votre équipe</legend>
-            <label class="input w-full"><i data-lucide="shield"></i><input type="text" id="team" maxlength="40" placeholder="Optionnel" /></label>
-          </fieldset>
+        </div>
+        <div id="panel-join" class="hidden">
+          <div id="openTeams" class="grid sm:grid-cols-2 gap-2"></div>
+        </div>
+        <div id="panel-none" class="hidden">
+          <p class="ink-muted text-sm" data-i18n="none_hint"></p>
         </div>
 
         <h2 class="text-2xl font-extrabold flex items-center gap-3 mt-8 mb-1">
-          <span class="badge badge-primary badge-lg font-sans">2</span> Choisis tes 10 jeux préférés</h2>
-        <p class="ink-muted text-sm mb-4">Clique dans l'ordre de préférence : le 1er choix rapporte 10 points, le 10e en rapporte 1.</p>
+          <span class="badge badge-primary badge-lg font-sans">3</span> <span data-i18n="step3"></span></h2>
+        <p class="ink-muted text-sm mb-4" data-i18n="step3_hint"></p>
         <div class="flex flex-wrap gap-2 items-center mb-4">
-          <label class="input input-sm w-full sm:w-60"><i data-lucide="search"></i><input type="search" id="search" placeholder="Rechercher un jeu…" /></label>
+          <label class="input input-sm w-full sm:w-60"><i data-lucide="search"></i><input type="search" id="search" data-i18n-ph="search" /></label>
           <div id="genres" class="flex flex-wrap gap-1"></div>
         </div>
         <div id="games" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2"><span class="loading loading-dots loading-md"></span></div>
       </div>
 
       <aside class="paper p-5 bg-base-200 lg:sticky lg:top-4">
-        <h3 class="text-xl font-extrabold flex items-center gap-2"><i data-lucide="trophy"></i> Ton top 10</h3>
+        <h3 class="text-xl font-extrabold flex items-center gap-2"><i data-lucide="trophy"></i> <span data-i18n="top10"></span></h3>
         <progress id="progress" class="progress progress-primary w-full my-3" value="0" max="10"></progress>
         <ol id="picks" class="flex flex-col gap-1.5 mb-4"></ol>
-        <button type="submit" id="submitBtn" class="btn btn-primary btn-block" disabled>Valider mon inscription</button>
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-block" disabled></button>
         <div id="formMsg" class="mt-3"></div>
       </aside>
     </form>
 
     <div id="success" class="paper p-8 max-w-xl hidden">
       <div class="wada-bar mb-5"><span></span><span></span><span></span></div>
-      <h2 class="text-3xl font-extrabold">C'est validé !</h2>
-      <p id="successText" class="ink-muted mt-2 mb-4"></p>
+      <h2 class="text-3xl font-extrabold" data-i18n="success_title"></h2>
+      <p id="successText" class="ink-muted mt-2 mb-1"></p>
+      <p class="ink-muted mb-4" data-i18n="your_top"></p>
       <ol id="successList" class="flex flex-col gap-1.5 mb-6"></ol>
-      <button class="btn btn-secondary btn-outline" id="againBtn"><i data-lucide="pencil"></i> Modifier mon vote</button>
+      <button class="btn btn-secondary btn-outline" id="againBtn"><i data-lucide="pencil"></i> <span data-i18n="edit_vote"></span></button>
     </div>
   </section>
 
   <!-- INSCRITS -->
   <section id="tab-list" class="hidden">
-    <div id="duos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <div id="teamsList"></div>
   </section>
 </main>
 
 <footer class="footer footer-center p-6 bg-base-200 text-sm ink-muted">
-  <div class="flex gap-2 items-center">
-    <a class="link link-hover flex items-center gap-1" href="admin.html"><i data-lucide="lock"></i> Espace organisateur</a>
-  </div>
+  <a class="link link-hover flex items-center gap-1" href="admin.html"><i data-lucide="lock"></i> <span data-i18n="organizer"></span></a>
 </footer>
 
 <script>
 (function () {
   const { esc, norm } = DB;
+  const t = I18N.t;
   const $ = (id) => document.getElementById(id);
   const icons = () => window.lucide && lucide.createIcons();
-  let games = [], picks = [], filter = "Tous", registered = false;
+  let games = [], picks = [], filter = "", registered = false;
+  let teams = [], players = [], user = null, mine = null;
+  let teamMode = "create", teamId = null, lastSuccess = null;
 
-  $("title").textContent = DB.cfg.TITLE || "Tournoi 2v2";
-  $("subtitle").textContent = DB.cfg.SUBTITLE || "";
-  document.title = DB.cfg.TITLE || "Tournoi 2v2";
   if (DB.DEMO) $("demoBanner").classList.remove("hidden");
 
-  // Onglets
-  document.querySelectorAll("[data-tab]").forEach((t) => t.addEventListener("click", () => {
-    document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("tab-active", x === t));
-    $("tab-register").classList.toggle("hidden", t.dataset.tab !== "register");
-    $("tab-list").classList.toggle("hidden", t.dataset.tab !== "list");
-    if (t.dataset.tab === "list") loadPlayers();
+  // ───────── Langue ─────────
+  function applyLang() {
+    I18N.apply();
+    const title = I18N.pick(DB.cfg.TITLE) || "Tournoi 2v2";
+    $("title").textContent = title; document.title = title;
+    $("subtitle").textContent = I18N.pick(DB.cfg.SUBTITLE) || "";
+    document.querySelectorAll("[data-lang]").forEach((b) => {
+      b.classList.toggle("btn-accent", b.dataset.lang === I18N.lang);
+      b.classList.toggle("btn-ghost", b.dataset.lang !== I18N.lang);
+    });
+    renderAll();
+  }
+  $("langSwitch").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lang]"); if (!b) return;
+    I18N.set(b.dataset.lang); applyLang();
+  });
+
+  // ───────── Onglets ─────────
+  document.querySelectorAll("[data-tab]").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("tab-active", x === tab));
+    $("tab-register").classList.toggle("hidden", tab.dataset.tab !== "register");
+    $("tab-list").classList.toggle("hidden", tab.dataset.tab !== "list");
+    if (tab.dataset.tab === "list") loadPlayers();
   }));
 
-  // Filtres par genre (construits à partir des jeux)
+  // ───────── Équipes ─────────
+  const membersOf = (id) => players.filter((p) => p.team_id === id);
+  const myTeamId = () => (mine && mine.player.team_id) || null;
+  function renderTeamPicker() {
+    document.querySelectorAll("[data-mode]").forEach((b) => {
+      b.classList.toggle("btn-secondary", b.dataset.mode === teamMode);
+      b.classList.toggle("btn-ghost", b.dataset.mode !== teamMode);
+      b.classList.toggle("border-base-300", b.dataset.mode !== teamMode);
+    });
+    ["create", "join", "none"].forEach((m) => $("panel-" + m).classList.toggle("hidden", m !== teamMode));
+    const myPseudo = mine ? norm(mine.player.pseudo) : null;
+    const open = teams.filter((tm) => {
+      const others = membersOf(tm.id).filter((p) => norm(p.pseudo) !== myPseudo);
+      return tm.id === myTeamId() || others.length < DB.TEAM_MAX;
+    });
+    $("openTeams").innerHTML = open.length ? open.map((tm) => {
+      const mem = membersOf(tm.id);
+      const isMine = tm.id === myTeamId();
+      return `<button type="button" class="team-option${tm.id === teamId ? " picked" : ""}" data-team="${esc(tm.id)}">
+        <span class="font-semibold block">${esc(tm.name)}</span>
+        <span class="text-sm ink-muted block">${mem.map((p) => esc(p.pseudo)).join(" + ")}</span>
+        <span class="badge badge-xs mt-1.5 ${isMine ? "badge-primary" : "badge-success badge-soft"}">${isMine ? t("your_team") : t("spot_left")}</span>
+      </button>`;
+    }).join("") : `<p class="ink-muted text-sm">${t("join_empty")}</p>`;
+  }
+  $("teamModes").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mode]"); if (!b) return;
+    teamMode = b.dataset.mode; renderTeamPicker();
+  });
+  $("openTeams").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-team]"); if (!b) return;
+    teamId = b.dataset.team; renderTeamPicker();
+  });
+
+  // ───────── Jeux ─────────
   function renderGenres() {
-    const genres = ["Tous", ...new Set(games.map((g) => g.genre).filter(Boolean))];
+    const genres = ["", ...new Set(games.map((g) => g.genre).filter(Boolean))];
     $("genres").innerHTML = genres.map((g) =>
-      `<button type="button" class="btn btn-xs ${g === filter ? "btn-secondary" : "btn-ghost border-base-300"}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+      `<button type="button" class="btn btn-xs ${g === filter ? "btn-secondary" : "btn-ghost border-base-300"}" data-g="${esc(g)}">${esc(g ? I18N.genre(g) : t("all"))}</button>`).join("");
   }
   $("genres").addEventListener("click", (e) => {
     const g = e.target.closest("[data-g]"); if (!g) return;
@@ -150,14 +217,14 @@
 
   function renderGames() {
     const q = norm($("search").value);
-    const list = games.filter((g) => (filter === "Tous" || g.genre === filter) && (!q || norm(g.name).includes(q)));
+    const list = games.filter((g) => (!filter || g.genre === filter) && (!q || norm(g.name).includes(q) || norm(I18N.gameName(g.name)).includes(q)));
     $("games").innerHTML = list.length ? list.map((g) => {
       const i = picks.indexOf(g.id);
       return `<button type="button" class="game-card${i >= 0 ? " picked" : ""}" data-id="${esc(g.id)}">
         ${i >= 0 ? `<span class="rank badge badge-primary badge-sm font-bold">${i + 1}</span>` : ""}
-        <span class="name">${esc(g.name)}</span>
-        <span class="badge badge-ghost badge-xs mt-1.5">${esc(g.genre || "")}</span></button>`;
-    }).join("") : `<p class="ink-muted">Aucun jeu ne correspond.</p>`;
+        <span class="name" dir="auto">${esc(I18N.gameName(g.name))}</span>
+        <span class="badge badge-ghost badge-xs mt-1.5">${esc(I18N.genre(g.genre))}</span></button>`;
+    }).join("") : `<p class="ink-muted">${t("no_game")}</p>`;
   }
   $("games").addEventListener("click", (e) => {
     const card = e.target.closest(".game-card"); if (!card) return;
@@ -171,17 +238,18 @@
   function renderPicks() {
     const byId = Object.fromEntries(games.map((g) => [g.id, g]));
     $("picks").innerHTML = picks.length ? picks.map((id, i) => `<li class="pick-row" data-i="${i}">
-        <span class="n">${i + 1}</span><span class="t">${esc(byId[id]?.name)}</span>
+        <span class="n">${i + 1}</span><span class="t" dir="auto">${esc(I18N.gameName(byId[id]?.name))}</span>
         <span class="join">
-          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="up" title="Monter"><i data-lucide="chevron-up"></i></button>
-          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="down" title="Descendre"><i data-lucide="chevron-down"></i></button>
-          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="rm" title="Retirer"><i data-lucide="x"></i></button>
+          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="up" title="${t("up")}"><i data-lucide="chevron-up"></i></button>
+          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="down" title="${t("down")}"><i data-lucide="chevron-down"></i></button>
+          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="rm" title="${t("remove")}"><i data-lucide="x"></i></button>
         </span></li>`).join("")
-      : `<li class="pick-row justify-center ink-muted border-dashed">Clique sur des jeux pour les ajouter</li>`;
+      : `<li class="pick-row justify-center ink-muted border-dashed">${t("picks_empty")}</li>`;
     $("progress").value = picks.length;
     const left = 10 - picks.length;
     $("submitBtn").disabled = left !== 0;
-    $("submitBtn").textContent = left === 0 ? (registered ? "Mettre à jour mon vote" : "Valider mon inscription") : `Encore ${left} jeu${left > 1 ? "x" : ""} à choisir`;
+    $("submitBtn").textContent = left === 0 ? t(registered ? "submit_update" : "submit_new")
+      : left === 1 ? t("left_one") : t("left_many", { n: left });
     icons();
   }
   $("picks").addEventListener("click", (e) => {
@@ -193,83 +261,122 @@
     renderGames(); renderPicks();
   });
 
+  // ───────── Envoi ─────────
+  const errBox = (msg) => `<div role="alert" class="alert alert-error alert-soft text-sm"><i data-lucide="circle-alert"></i><span>${esc(msg)}</span></div>`;
   $("regForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const r = { pseudo: $("pseudo").value.trim(), partner: $("partner").value.trim(), team: $("team").value.trim(), gameIds: picks.slice() };
-    $("formMsg").innerHTML = "";
-    $("submitBtn").disabled = true;
+    const r = { pseudo: $("pseudo").value.trim(), teamMode, teamName: $("teamName").value.trim(), teamId, gameIds: picks.slice() };
+    $("formMsg").innerHTML = ""; $("submitBtn").disabled = true;
     try {
       await DB.register(r);
       const wasUpdate = registered; registered = true;
       $("alreadyMsg").classList.add("hidden");
-      const byId = Object.fromEntries(games.map((g) => [g.id, g]));
-      $("successText").textContent = `${r.pseudo}, ${wasUpdate ? "ton vote est mis à jour" : "tu es inscrit·e"} en duo avec ${r.partner}${r.team ? " (équipe « " + r.team + " »)" : ""}. Voici ton top 10 :`;
-      $("successList").innerHTML = picks.map((id, i) => `<li class="pick-row"><span class="n">${i + 1}</span><span class="t">${esc(byId[id]?.name)}</span></li>`).join("");
+      await refreshData();
+      mine = await DB.getMyRegistration().catch(() => mine);
+      if (myTeamId()) { teamMode = "join"; teamId = myTeamId(); }
+      lastSuccess = { wasUpdate, pseudo: r.pseudo };
+      renderSuccess();
       $("regForm").classList.add("hidden"); $("success").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
-      loadPlayers(); icons();
     } catch (err) {
-      $("formMsg").innerHTML = `<div role="alert" class="alert alert-error alert-soft text-sm"><i data-lucide="circle-alert"></i><span>${esc(err.message)}</span></div>`;
-      $("submitBtn").disabled = picks.length !== 10; icons();
+      $("formMsg").innerHTML = errBox(I18N.err(err));
+      $("submitBtn").disabled = picks.length !== 10;
     }
+    icons();
   });
+  function renderSuccess() {
+    if (!lastSuccess) return;
+    const team = teams.find((tm) => tm.id === myTeamId());
+    $("successText").textContent = t(lastSuccess.wasUpdate ? "success_update" : "success_new", { pseudo: lastSuccess.pseudo })
+      + (team ? t("in_team", { team: team.name }) : t("no_team"));
+    const byId = Object.fromEntries(games.map((g) => [g.id, g]));
+    $("successList").innerHTML = picks.map((id, i) => `<li class="pick-row"><span class="n">${i + 1}</span><span class="t" dir="auto">${esc(I18N.gameName(byId[id]?.name))}</span></li>`).join("");
+  }
   $("againBtn").addEventListener("click", () => {
-    $("success").classList.add("hidden"); $("regForm").classList.remove("hidden"); renderPicks();
+    $("success").classList.add("hidden"); $("regForm").classList.remove("hidden");
+    renderTeamPicker(); renderPicks();
   });
 
-  // Connexion Discord
+  // ───────── Connexion Discord ─────────
   $("discordBtn").addEventListener("click", async () => {
     $("discordBtn").disabled = true;
     try { await DB.loginDiscord(); }
-    catch (err) { $("discordBtn").disabled = false; $("loginMsg").innerHTML = `<div role="alert" class="alert alert-error alert-soft text-sm">${esc(err.message)}</div>`; }
+    catch (err) { $("discordBtn").disabled = false; $("loginMsg").innerHTML = errBox(I18N.err(err)); icons(); }
   });
   $("logoutBtn").addEventListener("click", async () => { await DB.logoutPlayer(); location.reload(); });
 
   async function initUser() {
-    const user = await DB.getUser().catch(() => null);
-    if (!user) { $("loginCard").classList.remove("hidden"); icons(); return; }
+    user = await DB.getUser().catch(() => null);
+    if (!user) { $("loginCard").classList.remove("hidden"); return; }
     $("userName").textContent = user.name;
     if (user.avatar) { $("userAvatar").src = user.avatar; $("userAvatarWrap").classList.remove("hidden"); }
     $("userBar").classList.remove("hidden");
-    const mine = await DB.getMyRegistration().catch(() => null);
+    mine = await DB.getMyRegistration().catch(() => null);
     if (mine) {
       registered = true;
-      $("pseudo").value = mine.player.pseudo; $("partner").value = mine.player.partner; $("team").value = mine.player.team_name || "";
+      $("pseudo").value = mine.player.pseudo;
       const active = new Set(games.map((g) => g.id));
       picks = mine.gameIds.filter((id) => active.has(id));
+      if (myTeamId()) { teamMode = "join"; teamId = myTeamId(); } else teamMode = "none";
       $("alreadyMsg").classList.remove("hidden");
-    } else if (!$("pseudo").value) {
+    } else {
       $("pseudo").value = user.name || "";
     }
     $("regForm").classList.remove("hidden");
-    renderGames(); renderPicks();
   }
 
-  async function loadPlayers() {
-    try {
-      const players = await DB.getPublicPlayers();
-      $("countBadge").textContent = players.length;
-      const duos = DB.groupDuos(players);
-      $("duos").innerHTML = duos.length ? duos.map((d) => `<div class="paper p-5">
+  // ───────── Liste publique ─────────
+  async function refreshData() {
+    [teams, players] = await Promise.all([DB.getTeams(), DB.getPublicPlayers()]);
+    $("countBadge").textContent = players.length;
+  }
+  function renderList() {
+    if (!players.length) { $("teamsList").innerHTML = `<p class="ink-muted">${t("nobody")}</p>`; return; }
+    const g = DB.groupTeams(players, teams);
+    let html = "";
+    if (g.teams.length) {
+      html += `<h2 class="text-2xl font-extrabold mb-3">${t("teams_title")}</h2><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">`;
+      html += g.teams.map((tm) => {
+        const full = tm.members.length >= DB.TEAM_MAX;
+        return `<div class="paper p-5">
           <div class="flex items-start justify-between gap-2">
-            <h3 class="text-xl font-extrabold">${esc(d.team || (d.b ? d.a.pseudo + " & " + d.b.pseudo : "Duo de " + d.a.pseudo))}</h3>
-            ${d.confirmed ? `<span class="badge badge-success badge-sm shrink-0">Confirmé</span>` : `<span class="badge badge-warning badge-sm shrink-0">En attente</span>`}
+            <h3 class="text-xl font-extrabold" dir="auto">${esc(tm.name)}</h3>
+            <span class="badge ${full ? "badge-success" : "badge-warning"} badge-sm shrink-0">${full ? t("full") : t("spot_left")}</span>
           </div>
           <div class="flex items-center gap-2 mt-3 flex-wrap">
-            <span class="badge badge-lg badge-primary badge-soft">${esc(d.a.pseudo)}</span><span class="ink-muted">+</span>
-            ${d.b ? `<span class="badge badge-lg badge-primary badge-soft">${esc(d.b.pseudo)}</span>` : `<span class="badge badge-lg badge-dash">${esc(d.partner)}</span>`}
-          </div>
-          ${d.confirmed ? "" : `<p class="text-xs ink-muted mt-3">${esc(d.partner)} doit encore s'inscrire.</p>`}
-        </div>`).join("") : `<p class="ink-muted">Personne n'est encore inscrit. Sois le premier !</p>`;
-    } catch (err) {
-      $("duos").innerHTML = `<div role="alert" class="alert alert-error alert-soft">Impossible de charger les inscrits : ${esc(err.message)}</div>`;
+            ${tm.members.map((p) => `<span class="badge badge-lg badge-primary badge-soft" dir="auto">${esc(p.pseudo)}</span>`).join('<span class="ink-muted">+</span>')}
+            ${full ? "" : `<span class="ink-muted">+</span><span class="badge badge-lg badge-dash">?</span>`}
+          </div></div>`;
+      }).join("") + "</div>";
     }
+    if (g.solo.length) {
+      html += `<h2 class="text-2xl font-extrabold mb-3">${t("looking")}</h2><div class="flex flex-wrap gap-2">`;
+      html += g.solo.map((p) => `<span class="badge badge-lg badge-outline gap-1" dir="auto"><i data-lucide="search"></i> ${esc(p.pseudo)}</span>`).join("") + "</div>";
+    }
+    $("teamsList").innerHTML = html; icons();
+  }
+  async function loadPlayers() {
+    try { await refreshData(); renderList(); }
+    catch (err) { $("teamsList").innerHTML = errBox(t("load_players_err") + I18N.err(err)); icons(); }
+  }
+
+  function renderAll() {
+    if (!games.length) return;
+    renderGenres(); renderGames(); renderPicks(); renderTeamPicker(); renderList(); renderSuccess(); icons();
   }
 
   (async () => {
-    try { games = await DB.getGames(false); renderGenres(); renderGames(); renderPicks(); await initUser(); }
-    catch (err) { $("games").innerHTML = `<div role="alert" class="alert alert-error alert-soft">Impossible de charger les jeux : ${esc(err.message)}</div>`; }
-    loadPlayers(); icons();
+    applyLang();
+    try {
+      games = await DB.getGames(false);
+      await refreshData();
+      await initUser();
+      renderAll();
+    } catch (err) {
+      $("games").innerHTML = errBox(t("load_games_err") + I18N.err(err));
+      $("loginCard").classList.toggle("hidden", !!user);
+    }
+    icons();
   })();
 })();
 </script>

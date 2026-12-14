@@ -43,7 +43,8 @@ La clé *anon* est faite pour être publique : la sécurité repose sur les règ
 
 ## Comment ça marche
 - **Connexion Discord** : chaque joueur se connecte avec Discord avant de voter. Un compte Discord = une inscription ; en revenant sur le site, il retrouve son vote et peut le modifier, mais jamais voter deux fois. Mise en place : lancer `supabase-discord.sql` dans le SQL Editor, puis activer le fournisseur Discord dans Supabase (Authentication → Sign In / Providers) et renseigner l'URL du site dans Authentication → URL Configuration.
-- **Duos** : chaque joueur s'inscrit et indique son coéquipier. Le duo apparaît comme *confirmé* dès que les deux se sont inscrits en se désignant l'un l'autre. Sinon, il reste *en attente*.
+- **Équipes** : chaque joueur crée une équipe, rejoint une équipe qui a une place libre, ou reste sans équipe. 2 joueurs maximum par équipe (bloqué côté base de données). Une équipe vide est supprimée automatiquement ; l'admin peut dissoudre une équipe. Mise en place : lancer `supabase-teams.sql` après `supabase-discord.sql`.
+- **Langues** : le site public existe en français, anglais et arabe (de droite à gauche), avec un sélecteur en haut de page. On peut aussi forcer une langue avec `?lang=en` ou `?lang=ar` dans l'adresse. Les textes sont dans `i18n.js`, le titre et le sous-titre dans `config.js`. La page admin reste en français.
 - **Vote** : le 1er choix rapporte 10 points, le 10e en rapporte 1. Le classement de l'admin additionne les points de tous les joueurs.
 - **Jeux** : 35 jeux PC classés par genre (FPS, Stratégie, Combat…). Dans l'admin, tu peux en ajouter, les renommer, changer leur genre ou leur ordre, ou les désactiver (un jeu désactivé est masqué sur le site mais garde ses votes).
 - **Données privées** : le nom Discord de chaque joueur n'est visible que par l'admin. Le public ne voit que les pseudos et les noms d'équipe.
@@ -56,6 +57,8 @@ La clé *anon* est faite pour être publique : la sécurité repose sur les règ
 | `config.js` | Tes clés Supabase + titre du tournoi |
 | `db.js` | Accès aux données (Supabase ou mode démo) |
 | `style.css` | Thème « Wada 217 » pour DaisyUI |
+| `i18n.js` | Traductions FR / EN / AR du site public |
+| `supabase-teams.sql` | Mise à jour : équipes de 2 joueurs maximum |
 | `supabase-discord.sql` | Mise à jour : connexion Discord, 1 compte = 1 vote |
 | `supabase.sql` | Tables, sécurité, fonction d'inscription, 35 jeux PC de départ |
 

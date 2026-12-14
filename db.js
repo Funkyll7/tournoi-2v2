@@ -2,6 +2,7 @@
 (function () {
   const cfg = window.TOURNOI_CONFIG || {};
   const DEMO = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
+  const TEAM_MAX = 2;
 
   // 35 jeux PC jouables en 2v2 (modifiables ensuite depuis l'admin)
   const DEFAULT_GAMES = [
@@ -46,33 +47,27 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // Regroupe les joueurs en duos : un duo est "confirmé" quand chacun a indiqué l'autre.
-  function groupDuos(players) {
-    const used = new Set();
-    const duos = [];
-    for (const p of players) {
-      if (used.has(norm(p.pseudo))) continue;
-      used.add(norm(p.pseudo));
-      const mate = players.find(
-        (q) => !used.has(norm(q.pseudo)) && norm(q.pseudo) === norm(p.partner) && norm(q.partner) === norm(p.pseudo)
-      );
-      if (mate) {
-        used.add(norm(mate.pseudo));
-        duos.push({ a: p, b: mate, confirmed: true, team: p.team_name || mate.team_name || null });
-      } else {
-        duos.push({ a: p, b: null, confirmed: false, partner: p.partner, team: p.team_name || null });
-      }
-    }
-    return duos;
+  // Regroupe les joueurs par équipe ; les joueurs sans équipe sont à part.
+  function groupTeams(players, teams) {
+    const list = teams.map((t) => ({ ...t, members: players.filter((p) => p.team_id === t.id) }))
+      .filter((t) => t.members.length)
+      .sort((a, b) => b.members.length - a.members.length || String(a.created_at).localeCompare(String(b.created_at)));
+    const solo = players.filter((p) => !p.team_id || !teams.some((t) => t.id === p.team_id));
+    return { teams: list, solo };
   }
 
-  function validateRegistration(r) {
-    if (!r.pseudo || !r.pseudo.trim()) throw new Error("Indique ton pseudo.");
-    if (!r.partner || !r.partner.trim()) throw new Error("Indique le pseudo de ton coéquipier.");
-    if (norm(r.pseudo) === norm(r.partner)) throw new Error("Ton coéquipier doit être quelqu'un d'autre que toi 😄");
-    if (r.pseudo.length > 40 || r.partner.length > 40) throw new Error("Pseudo trop long (40 caractères max).");
-    if (!Array.isArray(r.gameIds) || r.gameIds.length !== 10) throw new Error("Choisis exactement 10 jeux.");
-    if (new Set(r.gameIds).size !== 10) throw new Error("Les 10 jeux doivent être différents.");
+  // Les erreurs sont des codes (E_...) traduits par l'interface.
+  const fail = (code) => { throw new Error(code); };
+  function validate(r) {
+    if (!r.pseudo || !r.pseudo.trim()) fail("E_PSEUDO_REQUIRED");
+    if (r.pseudo.trim().length > 40) fail("E_PSEUDO_LONG");
+    if (r.teamMode === "create") {
+      if (!r.teamName || !r.teamName.trim()) fail("E_TEAM_NAME_REQUIRED");
+      if (r.teamName.trim().length > 40) fail("E_TEAM_NAME_LONG");
+    }
+    if (r.teamMode === "join" && !r.teamId) fail("E_TEAM_NOT_FOUND");
+    if (!Array.isArray(r.gameIds) || r.gameIds.length !== 10) fail("E_GAMES_10");
+    if (new Set(r.gameIds).size !== 10) fail("E_GAMES_DISTINCT");
   }
 
   // ───────────── Mode démo (localStorage) ─────────────
@@ -90,11 +85,16 @@
     }
     return g;
   }
+  function demoCleanTeams() {
+    const players = LS.get("t_players", []);
+    LS.set("t_teams", LS.get("t_teams", []).filter((t) => players.some((p) => p.team_id === t.id)));
+  }
   const demo = {
     async getGames(all) {
       const g = demoGames().slice().sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
       return all ? g : g.filter((x) => x.active);
     },
+    async getTeams() { return LS.get("t_teams", []); },
     async getUser() { return LS.get("t_user", null); },
     async loginDiscord() {
       LS.set("t_user", { id: "demo-" + uid(), name: "Joueur démo " + Math.floor(Math.random() * 100) });
@@ -108,23 +108,34 @@
       return { player: p, gameIds };
     },
     async register(r) {
-      validateRegistration(r);
-      const u = LS.get("t_user", null);
-      if (!u) throw new Error("Connecte-toi avec Discord pour voter.");
+      validate(r);
+      const u = LS.get("t_user", null); if (!u) fail("E_LOGIN");
       const players = LS.get("t_players", []);
-      if (players.some((p) => norm(p.pseudo) === norm(r.pseudo) && p.user_id !== u.id)) throw new Error("Ce pseudo est déjà pris.");
+      const teams = LS.get("t_teams", []);
+      if (players.some((p) => norm(p.pseudo) === norm(r.pseudo) && p.user_id !== u.id)) fail("E_PSEUDO_TAKEN");
       const active = new Set(demoGames().filter((g) => g.active).map((g) => g.id));
-      if (!r.gameIds.every((id) => active.has(id))) throw new Error("Un des jeux choisis n'est plus disponible.");
+      if (!r.gameIds.every((id) => active.has(id))) fail("E_GAME_UNAVAILABLE");
+      let teamId = null;
+      if (r.teamMode === "create") {
+        if (teams.some((t) => norm(t.name) === norm(r.teamName))) fail("E_TEAM_NAME_TAKEN");
+        teamId = uid(); teams.push({ id: teamId, name: r.teamName.trim(), created_at: new Date().toISOString() });
+      } else if (r.teamMode === "join") {
+        if (!teams.some((t) => t.id === r.teamId)) fail("E_TEAM_NOT_FOUND");
+        if (players.filter((p) => p.team_id === r.teamId && p.user_id !== u.id).length >= TEAM_MAX) fail("E_TEAM_FULL");
+        teamId = r.teamId;
+      }
       let p = players.find((x) => x.user_id === u.id);
       if (!p) { p = { id: uid(), user_id: u.id, created_at: new Date().toISOString() }; players.push(p); }
-      Object.assign(p, { pseudo: r.pseudo.trim(), partner: r.partner.trim(), team_name: (r.team || "").trim() || null, discord_name: u.name });
-      LS.set("t_players", players);
+      Object.assign(p, { pseudo: r.pseudo.trim(), team_id: teamId, discord_name: u.name });
+      LS.set("t_teams", teams); LS.set("t_players", players); demoCleanTeams();
       const votes = LS.get("t_votes", []).filter((v) => v.player_id !== p.id);
       r.gameIds.forEach((gid, i) => votes.push({ player_id: p.id, game_id: gid, rank: i + 1 }));
       LS.set("t_votes", votes);
     },
     async getPublicPlayers() {
-      return LS.get("t_players", []).map(({ pseudo, partner, team_name, created_at }) => ({ pseudo, partner, team_name, created_at }));
+      const teams = LS.get("t_teams", []);
+      return LS.get("t_players", []).map(({ pseudo, team_id, created_at }) =>
+        ({ pseudo, team_id: team_id || null, team_name: (teams.find((t) => t.id === team_id) || {}).name || null, created_at }));
     },
     async session() { return LS.get("t_admin", memAdmin) ? { email: "admin (démo)" } : null; },
     async login(email, pw) {
@@ -150,6 +161,11 @@
     async deletePlayer(id) {
       LS.set("t_players", LS.get("t_players", []).filter((p) => p.id !== id));
       LS.set("t_votes", LS.get("t_votes", []).filter((v) => v.player_id !== id));
+      demoCleanTeams();
+    },
+    async deleteTeam(id) {
+      LS.set("t_players", LS.get("t_players", []).map((p) => (p.team_id === id ? { ...p, team_id: null } : p)));
+      LS.set("t_teams", LS.get("t_teams", []).filter((t) => t.id !== id));
     },
   };
 
@@ -166,6 +182,7 @@
       if (!all) q = q.eq("active", true);
       return chk(await q);
     },
+    async getTeams() { return chk(await sb.from("teams").select("id, name, created_at").order("created_at")); },
     async getUser() {
       const { data } = await sb.auth.getSession();
       const s = data.session; if (!s) return null;
@@ -185,8 +202,11 @@
       return { player: p, gameIds: v.map((x) => x.game_id) };
     },
     async register(r) {
-      validateRegistration(r);
-      chk(await sb.rpc("register_player", { p_pseudo: r.pseudo, p_partner: r.partner, p_team: r.team || "", p_games: r.gameIds }));
+      validate(r);
+      chk(await sb.rpc("register_player", {
+        p_pseudo: r.pseudo, p_team_mode: r.teamMode, p_team_name: r.teamName || null,
+        p_team_id: r.teamMode === "join" ? r.teamId : null, p_games: r.gameIds,
+      }));
     },
     async getPublicPlayers() { return chk(await sb.from("public_players").select("*").order("created_at")); },
     async session() {
@@ -217,7 +237,8 @@
     },
     async deleteGame(id) { chk(await sb.from("games").delete().eq("id", id)); },
     async deletePlayer(id) { chk(await sb.from("players").delete().eq("id", id)); },
+    async deleteTeam(id) { chk(await sb.from("teams").delete().eq("id", id)); },
   };
 
-  window.DB = { ...(DEMO ? demo : live), DEMO, groupDuos, norm, esc, cfg };
+  window.DB = { ...(DEMO ? demo : live), DEMO, TEAM_MAX, groupTeams, norm, esc, cfg };
 })();
