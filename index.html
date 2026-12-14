@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="wada">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tournoi 2v2</title>
+  <!-- Bibliothèques UI gratuites (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css" />
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+</head>
+<body class="min-h-screen text-base-content">
+
+<header class="bg-neutral text-neutral-content">
+  <div class="max-w-6xl mx-auto px-5 pt-10 pb-8">
+    <div class="flex items-center gap-2 text-sm uppercase tracking-[.2em] opacity-80 mb-3">
+      <i data-lucide="monitor"></i> Tournoi PC · 2 contre 2
+    </div>
+    <h1 id="title" class="text-4xl md:text-6xl font-extrabold leading-tight">Tournoi 2v2</h1>
+    <p id="subtitle" class="mt-3 text-lg opacity-80 max-w-2xl"></p>
+    <div class="wada-bar mt-6 max-w-xs"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-5 pb-16">
+  <div id="demoBanner" role="alert" class="alert alert-warning alert-soft mt-6 hidden">
+    <i data-lucide="flask-conical"></i>
+    <span>Mode démo : les inscriptions restent dans ce navigateur. Renseigne Supabase dans <code>config.js</code> pour passer en vrai.</span>
+  </div>
+
+  <div role="tablist" class="tabs tabs-border mt-6 mb-6">
+    <a role="tab" class="tab tab-active gap-2" data-tab="register"><i data-lucide="user-plus"></i> S'inscrire</a>
+    <a role="tab" class="tab gap-2" data-tab="list"><i data-lucide="users"></i> Les inscrits <span class="badge badge-sm badge-accent" id="countBadge">0</span></a>
+  </div>
+
+  <!-- INSCRIPTION -->
+  <section id="tab-register">
+    <form id="regForm" class="grid lg:grid-cols-[1fr_340px] gap-6 items-start" autocomplete="off">
+      <div class="paper p-6">
+        <h2 class="text-2xl font-extrabold flex items-center gap-3 mb-2">
+          <span class="badge badge-primary badge-lg font-sans">1</span> Qui es-tu ?</h2>
+        <div class="grid md:grid-cols-2 gap-x-4">
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Ton pseudo *</legend>
+            <label class="input w-full"><i data-lucide="user"></i><input type="text" id="pseudo" maxlength="40" required /></label>
+          </fieldset>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Pseudo de ton coéquipier *</legend>
+            <label class="input w-full"><i data-lucide="handshake"></i><input type="text" id="partner" maxlength="40" required /></label>
+            <p class="label">Ton duo doit aussi s'inscrire en t'indiquant.</p>
+          </fieldset>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Nom de votre équipe</legend>
+            <label class="input w-full"><i data-lucide="shield"></i><input type="text" id="team" maxlength="40" placeholder="Optionnel" /></label>
+          </fieldset>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Discord / contact</legend>
+            <label class="input w-full"><i data-lucide="message-circle"></i><input type="text" id="contact" maxlength="80" placeholder="Optionnel" /></label>
+            <p class="label">Visible uniquement par l'organisateur.</p>
+          </fieldset>
+        </div>
+
+        <h2 class="text-2xl font-extrabold flex items-center gap-3 mt-8 mb-1">
+          <span class="badge badge-primary badge-lg font-sans">2</span> Choisis tes 10 jeux préférés</h2>
+        <p class="ink-muted text-sm mb-4">Clique dans l'ordre de préférence : le 1er choix rapporte 10 points, le 10e en rapporte 1.</p>
+        <div class="flex flex-wrap gap-2 items-center mb-4">
+          <label class="input input-sm w-full sm:w-60"><i data-lucide="search"></i><input type="search" id="search" placeholder="Rechercher un jeu…" /></label>
+          <div id="genres" class="flex flex-wrap gap-1"></div>
+        </div>
+        <div id="games" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2"><span class="loading loading-dots loading-md"></span></div>
+      </div>
+
+      <aside class="paper p-5 bg-base-200 lg:sticky lg:top-4">
+        <h3 class="text-xl font-extrabold flex items-center gap-2"><i data-lucide="trophy"></i> Ton top 10</h3>
+        <progress id="progress" class="progress progress-primary w-full my-3" value="0" max="10"></progress>
+        <ol id="picks" class="flex flex-col gap-1.5 mb-4"></ol>
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-block" disabled>Valider mon inscription</button>
+        <div id="formMsg" class="mt-3"></div>
+      </aside>
+    </form>
+
+    <div id="success" class="paper p-8 max-w-xl hidden">
+      <div class="wada-bar mb-5"><span></span><span></span><span></span></div>
+      <h2 class="text-3xl font-extrabold">C'est validé !</h2>
+      <p id="successText" class="ink-muted mt-2 mb-4"></p>
+      <ol id="successList" class="flex flex-col gap-1.5 mb-6"></ol>
+      <button class="btn btn-secondary btn-outline" id="againBtn"><i data-lucide="rotate-ccw"></i> Inscrire quelqu'un d'autre</button>
+    </div>
+  </section>
+
+  <!-- INSCRITS -->
+  <section id="tab-list" class="hidden">
+    <div id="duos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+</main>
+
+<footer class="footer footer-center p-6 bg-base-200 text-sm ink-muted">
+  <div class="flex gap-2 items-center">
+    <a class="link link-hover flex items-center gap-1" href="admin.html"><i data-lucide="lock"></i> Espace organisateur</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const { esc, norm } = DB;
+  const $ = (id) => document.getElementById(id);
+  const icons = () => window.lucide && lucide.createIcons();
+  let games = [], picks = [], filter = "Tous";
+
+  $("title").textContent = DB.cfg.TITLE || "Tournoi 2v2";
+  $("subtitle").textContent = DB.cfg.SUBTITLE || "";
+  document.title = DB.cfg.TITLE || "Tournoi 2v2";
+  if (DB.DEMO) $("demoBanner").classList.remove("hidden");
+
+  // Onglets
+  document.querySelectorAll("[data-tab]").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("tab-active", x === t));
+    $("tab-register").classList.toggle("hidden", t.dataset.tab !== "register");
+    $("tab-list").classList.toggle("hidden", t.dataset.tab !== "list");
+    if (t.dataset.tab === "list") loadPlayers();
+  }));
+
+  // Filtres par genre (construits à partir des jeux)
+  function renderGenres() {
+    const genres = ["Tous", ...new Set(games.map((g) => g.genre).filter(Boolean))];
+    $("genres").innerHTML = genres.map((g) =>
+      `<button type="button" class="btn btn-xs ${g === filter ? "btn-secondary" : "btn-ghost border-base-300"}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+  }
+  $("genres").addEventListener("click", (e) => {
+    const g = e.target.closest("[data-g]"); if (!g) return;
+    filter = g.dataset.g; renderGenres(); renderGames();
+  });
+  $("search").addEventListener("input", renderGames);
+
+  function renderGames() {
+    const q = norm($("search").value);
+    const list = games.filter((g) => (filter === "Tous" || g.genre === filter) && (!q || norm(g.name).includes(q)));
+    $("games").innerHTML = list.length ? list.map((g) => {
+      const i = picks.indexOf(g.id);
+      return `<button type="button" class="game-card${i >= 0 ? " picked" : ""}" data-id="${esc(g.id)}">
+        ${i >= 0 ? `<span class="rank badge badge-primary badge-sm font-bold">${i + 1}</span>` : ""}
+        <span class="name">${esc(g.name)}</span>
+        <span class="badge badge-ghost badge-xs mt-1.5">${esc(g.genre || "")}</span></button>`;
+    }).join("") : `<p class="ink-muted">Aucun jeu ne correspond.</p>`;
+  }
+  $("games").addEventListener("click", (e) => {
+    const card = e.target.closest(".game-card"); if (!card) return;
+    const id = card.dataset.id, i = picks.indexOf(id);
+    if (i >= 0) picks.splice(i, 1);
+    else if (picks.length >= 10) { card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); return; }
+    else picks.push(id);
+    renderGames(); renderPicks();
+  });
+
+  function renderPicks() {
+    const byId = Object.fromEntries(games.map((g) => [g.id, g]));
+    $("picks").innerHTML = picks.length ? picks.map((id, i) => `<li class="pick-row" data-i="${i}">
+        <span class="n">${i + 1}</span><span class="t">${esc(byId[id]?.name)}</span>
+        <span class="join">
+          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="up" title="Monter"><i data-lucide="chevron-up"></i></button>
+          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="down" title="Descendre"><i data-lucide="chevron-down"></i></button>
+          <button type="button" class="btn btn-ghost btn-xs join-item" data-a="rm" title="Retirer"><i data-lucide="x"></i></button>
+        </span></li>`).join("")
+      : `<li class="pick-row justify-center ink-muted border-dashed">Clique sur des jeux pour les ajouter</li>`;
+    $("progress").value = picks.length;
+    const left = 10 - picks.length;
+    $("submitBtn").disabled = left !== 0;
+    $("submitBtn").textContent = left === 0 ? "Valider mon inscription" : `Encore ${left} jeu${left > 1 ? "x" : ""} à choisir`;
+    icons();
+  }
+  $("picks").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const a = b.dataset.a, i = +b.closest("li").dataset.i;
+    if (a === "rm") picks.splice(i, 1);
+    if (a === "up" && i > 0) [picks[i - 1], picks[i]] = [picks[i], picks[i - 1]];
+    if (a === "down" && i < picks.length - 1) [picks[i + 1], picks[i]] = [picks[i], picks[i + 1]];
+    renderGames(); renderPicks();
+  });
+
+  $("regForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = { pseudo: $("pseudo").value.trim(), partner: $("partner").value.trim(), team: $("team").value.trim(), contact: $("contact").value.trim(), gameIds: picks.slice() };
+    $("formMsg").innerHTML = "";
+    $("submitBtn").disabled = true;
+    try {
+      await DB.register(r);
+      const byId = Object.fromEntries(games.map((g) => [g.id, g]));
+      $("successText").textContent = `${r.pseudo}, tu es inscrit·e en duo avec ${r.partner}${r.team ? " (équipe « " + r.team + " »)" : ""}. Voici ton top 10 :`;
+      $("successList").innerHTML = picks.map((id, i) => `<li class="pick-row"><span class="n">${i + 1}</span><span class="t">${esc(byId[id]?.name)}</span></li>`).join("");
+      $("regForm").classList.add("hidden"); $("success").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      loadPlayers(); icons();
+    } catch (err) {
+      $("formMsg").innerHTML = `<div role="alert" class="alert alert-error alert-soft text-sm"><i data-lucide="circle-alert"></i><span>${esc(err.message)}</span></div>`;
+      $("submitBtn").disabled = picks.length !== 10; icons();
+    }
+  });
+  $("againBtn").addEventListener("click", () => {
+    $("regForm").reset(); picks = []; renderGames(); renderPicks();
+    $("success").classList.add("hidden"); $("regForm").classList.remove("hidden");
+  });
+
+  async function loadPlayers() {
+    try {
+      const players = await DB.getPublicPlayers();
+      $("countBadge").textContent = players.length;
+      const duos = DB.groupDuos(players);
+      $("duos").innerHTML = duos.length ? duos.map((d) => `<div class="paper p-5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-xl font-extrabold">${esc(d.team || (d.b ? d.a.pseudo + " & " + d.b.pseudo : "Duo de " + d.a.pseudo))}</h3>
+            ${d.confirmed ? `<span class="badge badge-success badge-sm shrink-0">Confirmé</span>` : `<span class="badge badge-warning badge-sm shrink-0">En attente</span>`}
+          </div>
+          <div class="flex items-center gap-2 mt-3 flex-wrap">
+            <span class="badge badge-lg badge-primary badge-soft">${esc(d.a.pseudo)}</span><span class="ink-muted">+</span>
+            ${d.b ? `<span class="badge badge-lg badge-primary badge-soft">${esc(d.b.pseudo)}</span>` : `<span class="badge badge-lg badge-dash">${esc(d.partner)}</span>`}
+          </div>
+          ${d.confirmed ? "" : `<p class="text-xs ink-muted mt-3">${esc(d.partner)} doit encore s'inscrire.</p>`}
+        </div>`).join("") : `<p class="ink-muted">Personne n'est encore inscrit. Sois le premier !</p>`;
+    } catch (err) {
+      $("duos").innerHTML = `<div role="alert" class="alert alert-error alert-soft">Impossible de charger les inscrits : ${esc(err.message)}</div>`;
+    }
+  }
+
+  (async () => {
+    try { games = await DB.getGames(false); renderGenres(); renderGames(); renderPicks(); }
+    catch (err) { $("games").innerHTML = `<div role="alert" class="alert alert-error alert-soft">Impossible de charger les jeux : ${esc(err.message)}</div>`; }
+    loadPlayers(); icons();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+/*  Thème « Wada 217 »
+    Combinaison n°217 du Dictionary of Color Combinations de Sanzo Wada (1933) :
+    海老茶色 Pale Burnt Lake · 款冬色 Ochraceous Salmon · 常磐色 Diamine Green
+    UI : DaisyUI 5 + Tailwind CSS 4 (CDN) · Icônes : Lucide · Polices : Google Fonts  */
+
+@import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Inter:wght@400;500;600;700&display=swap");
+
+[data-theme="wada"] {
+  color-scheme: light;
+  --color-base-100: #f6efe3;
+  --color-base-200: #ede3d2;
+  --color-base-300: #ddcfb8;
+  --color-base-content: #2b1d19;
+  --color-primary: #862d25;          /* Pale Burnt Lake */
+  --color-primary-content: #fbf5ec;
+  --color-secondary: #116742;        /* Diamine Green */
+  --color-secondary-content: #f6efe3;
+  --color-accent: #dda479;           /* Ochraceous Salmon */
+  --color-accent-content: #3a2019;
+  --color-neutral: #2b1d19;
+  --color-neutral-content: #f6efe3;
+  --color-info: #3e6d84;
+  --color-info-content: #f6efe3;
+  --color-success: #116742;
+  --color-success-content: #f6efe3;
+  --color-warning: #c8893d;
+  --color-warning-content: #2b1d19;
+  --color-error: #862d25;
+  --color-error-content: #fbf5ec;
+  --radius-selector: 1rem;
+  --radius-field: .4rem;
+  --radius-box: .6rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+body { font-family: Inter, system-ui, sans-serif; background: var(--color-base-100); }
+.font-mincho, h1, h2, h3 { font-family: "Shippori Mincho", Georgia, serif; }
+
+/* Bandeau tricolore façon nuancier */
+.wada-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 10px; border-radius: 99px; overflow: hidden; }
+.wada-bar span:nth-child(1) { background: #862d25; }
+.wada-bar span:nth-child(2) { background: #dda479; }
+.wada-bar span:nth-child(3) { background: #116742; }
+
+.paper { background: var(--color-base-100); border: 1px solid var(--color-base-300); border-radius: var(--radius-box); }
+.ink-muted { color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+
+/* Cartes de jeux */
+.game-card { position: relative; text-align: left; width: 100%; cursor: pointer;
+  background: var(--color-base-100); border: 1px solid var(--color-base-300); border-radius: var(--radius-box);
+  padding: .8rem .9rem .8rem 1.1rem; transition: border-color .15s, transform .1s, background .15s; overflow: hidden; }
+.game-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--color-base-300); transition: background .15s; }
+.game-card:hover { border-color: var(--color-accent); transform: translateY(-1px); }
+.game-card:hover::before { background: var(--color-accent); }
+.game-card.picked { border-color: var(--color-primary); background: color-mix(in oklab, var(--color-accent) 18%, var(--color-base-100)); }
+.game-card.picked::before { background: var(--color-primary); }
+.game-card .rank { position: absolute; top: .55rem; right: .55rem; }
+.game-card .name { display: block; font-weight: 600; padding-right: 2rem; line-height: 1.3; }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+.pick-row { display: flex; align-items: center; gap: .5rem; padding: .45rem .6rem; border-radius: var(--radius-field);
+  background: var(--color-base-100); border: 1px solid var(--color-base-300); font-size: .9rem; }
+.pick-row .n { font-family: "Shippori Mincho", serif; font-weight: 800; color: var(--color-primary); width: 1.4rem; }
+.pick-row .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rank-bar { height: .5rem; border-radius: 99px; background: var(--color-base-200); overflow: hidden; }
+.rank-bar > div { height: 100%; background: linear-gradient(90deg, #862d25, #dda479); }
+.rank-row.top .rank-bar > div { background: linear-gradient(90deg, #116742, #dda479); }
+
+[data-lucide] { width: 1.1em; height: 1.1em; }
+.hidden { display: none !important; }
+
+/* Filet de sécurité : couleurs du thème utilisées en classes utilitaires */
+.bg-neutral { background-color: var(--color-neutral); }
+.text-neutral-content { color: var(--color-neutral-content); }
+.bg-base-200 { background-color: var(--color-base-200); }
+.text-base-content { color: var(--color-base-content); }
+.text-primary { color: var(--color-primary); }
+.text-secondary { color: var(--color-secondary); }
+.border-base-300 { border-color: var(--color-base-300); }
