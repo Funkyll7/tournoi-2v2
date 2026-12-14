@@ -9,9 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=6" />
-  <script src="config.js?v=6"></script>
-  <script src="db.js?v=6"></script>
+  <link rel="stylesheet" href="style.css?v=7" />
+  <script src="config.js?v=7"></script>
+  <script src="db.js?v=7"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
@@ -93,9 +93,9 @@
         <datalist id="genreList"></datalist>
         <button class="btn btn-sm btn-primary" type="submit"><i data-lucide="plus"></i> Ajouter</button>
       </form>
-      <p class="text-sm ink-muted mb-5">Un jeu désactivé n'apparaît plus sur le site mais garde ses votes.</p>
+      <p class="text-sm ink-muted mb-5">Utilise ▲▼ pour changer l'ordre d'affichage sur le site : c'est enregistré tout de suite. Un jeu désactivé n'apparaît plus sur le site mais garde ses votes.</p>
       <div class="overflow-x-auto"><table class="table table-sm">
-        <thead><tr><th class="w-20">Ordre</th><th>Nom</th><th>Genre</th><th>Actif</th><th></th></tr></thead>
+        <thead><tr><th class="w-28">Ordre</th><th>Nom</th><th>Genre</th><th>Actif</th><th></th></tr></thead>
         <tbody id="gamesBody"></tbody>
       </table></div>
     </section>
@@ -147,8 +147,16 @@
   async function load() {
     try {
       [games, { players, votes }, teams] = await Promise.all([DB.getGames(true), DB.getPlayersWithVotes(), DB.getTeams()]);
+      await renumber();
       render();
     } catch (err) { flash("Erreur de chargement : " + err.message); }
+  }
+
+  // Renumérote les jeux 1, 2, 3… dans l'ordre affiché et enregistre seulement ceux qui changent
+  async function renumber() {
+    const changed = games.map((g, i) => ({ g, sort: i + 1 })).filter((x) => x.g.sort !== x.sort);
+    changed.forEach((x) => { x.g.sort = x.sort; });
+    if (changed.length) await Promise.all(changed.map((x) => DB.saveGame({ id: x.g.id, name: x.g.name, genre: x.g.genre, active: x.g.active, sort: x.sort })));
   }
 
   function computeRanking() {
@@ -197,8 +205,9 @@
 
     // Jeux
     $("genreList").innerHTML = [...new Set(games.map((g) => g.genre).filter(Boolean))].map((g) => `<option value="${esc(g)}">`).join("");
-    $("gamesBody").innerHTML = games.map((g) => `<tr data-id="${esc(g.id)}">
-      <td><input type="number" class="input input-xs w-16 g-sort" value="${g.sort ?? 0}" /></td>
+    $("gamesBody").innerHTML = games.map((g, i) => `<tr data-id="${esc(g.id)}">
+      <td class="whitespace-nowrap"><span class="font-mincho font-extrabold inline-block w-7 text-center">${i + 1}</span>
+        <button class="btn btn-xs btn-ghost px-1" title="Monter" data-move="-1" ${i === 0 ? "disabled" : ""}><i data-lucide="chevron-up"></i></button><button class="btn btn-xs btn-ghost px-1" title="Descendre" data-move="1" ${i === games.length - 1 ? "disabled" : ""}><i data-lucide="chevron-down"></i></button></td>
       <td><input type="text" class="input input-xs w-full min-w-48 g-name" value="${esc(g.name)}" /></td>
       <td><input type="text" class="input input-xs w-32 g-genre" value="${esc(g.genre || "")}" list="genreList" /></td>
       <td><input type="checkbox" class="toggle toggle-sm toggle-secondary g-active" ${g.active ? "checked" : ""} /></td>
@@ -219,15 +228,24 @@
         if (!confirm("Dissoudre cette équipe ? Ses joueurs restent inscrits, sans équipe.")) return;
         await DB.deleteTeam(t.dataset.delTeam); flash("Équipe dissoute.", true); load();
       }
+      if (t.dataset.move) {
+        const i = games.findIndex((g) => g.id === t.closest("tr").dataset.id), j = i + Number(t.dataset.move);
+        if (i < 0 || j < 0 || j >= games.length) return;
+        [games[i], games[j]] = [games[j], games[i]];
+        render();                         // affichage immédiat
+        await renumber(); return;         // puis enregistrement
+      }
       if (t.hasAttribute("data-save-game")) {
         const tr = t.closest("tr");
         await DB.saveGame({ id: tr.dataset.id, name: tr.querySelector(".g-name").value.trim(), genre: tr.querySelector(".g-genre").value.trim(),
-          sort: parseInt(tr.querySelector(".g-sort").value, 10) || 0, active: tr.querySelector(".g-active").checked });
+          active: tr.querySelector(".g-active").checked });
         flash("Jeu enregistré.", true); load();
       }
       if (t.hasAttribute("data-del-game")) {
         if (!confirm("Supprimer ce jeu et ses votes ? (Pour le masquer sans perdre les votes, décoche « Actif ».)")) return;
-        await DB.deleteGame(t.closest("tr").dataset.id); flash("Jeu supprimé.", true); load();
+        await DB.deleteGame(t.closest("tr").dataset.id);
+        games = games.filter((g) => g.id !== t.closest("tr").dataset.id);
+        await renumber(); flash("Jeu supprimé.", true); load();
       }
     } catch (err) { flash(err.message); }
   });
@@ -235,7 +253,7 @@
   $("addGameForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
-      const sort = Math.max(0, ...games.map((g) => g.sort || 0)) + 1;
+      const sort = games.length + 1;
       await DB.saveGame({ name: $("newName").value.trim(), genre: $("newGenre").value.trim(), active: true, sort });
       $("addGameForm").reset(); flash("Jeu ajouté.", true); load();
     } catch (err) { flash(err.message); }
