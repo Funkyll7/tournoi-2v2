@@ -1,6 +1,7 @@
 // Fiches des jeux : visuels + infos, en français / anglais / arabe.
 // Un jeu est reconnu par le début de son nom (sans accents ni majuscules).
 // Pour un jeu sans fiche, le site affiche une carte graphique avec son nom.
+// Logos des jeux hors Steam : Wikimedia Commons / Wikipédia.
 (function () {
   const S = (id) => "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/";
   const steam = (id) => ({ img: S(id) + "library_hero.jpg", logo: S(id) + "logo.png", url: "https://store.steampowered.com/app/" + id + "/" });
@@ -22,7 +23,7 @@
               en: "The benchmark tactical FPS in Wingman mode: one bomb site, smaller maps and very tense rounds.",
               ar: "لعبة التصويب التكتيكية الأشهر بنمط Wingman: موقع واحد لزرع القنبلة، خرائط أصغر وجولات مشحونة." } },
 
-    { match: ["valorant"], title: "Valorant", url: "https://playvalorant.com", studio: "Riot Games", price: FREE,
+    { match: ["valorant"], title: "Valorant", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Valorant_pink_version_logo.svg/960px-Valorant_pink_version_logo.svg.png", url: "https://playvalorant.com", studio: "Riot Games", price: FREE,
       mode: { fr: "Partie perso 2v2", en: "Custom 2v2", ar: "مباراة خاصة 2 ضد 2" },
       dur: { fr: "≈ 25 min", en: "≈ 25 min", ar: "≈ 25 دقيقة" },
       desc: { fr: "Un FPS tactique où chaque agent a ses compétences. En 2v2, chaque duel compte et les combos de pouvoirs font la différence.",
@@ -43,7 +44,7 @@
               en: "Wobbly beans racing through wacky obstacle courses. Score points as a pair to survive to the final round.",
               ar: "شخصيات صغيرة تتسابق في مسارات عقبات مجنونة. اجمعا النقاط معًا للبقاء حتى الجولة النهائية." } },
 
-    { match: ["league of legends", "lol"], title: "League of Legends", url: "https://www.leagueoflegends.com", studio: "Riot Games", price: FREE,
+    { match: ["league of legends", "lol"], title: "League of Legends", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/League_of_Legends_2019_vector.svg/960px-League_of_Legends_2019_vector.svg.png", url: "https://www.leagueoflegends.com", studio: "Riot Games", price: FREE,
       mode: { fr: "Arena (2v2)", en: "Arena (2v2)", ar: "Arena (2 ضد 2)" },
       dur: { fr: "≈ 20 min", en: "≈ 20 min", ar: "≈ 20 دقيقة" },
       desc: { fr: "Le mode Arena de LoL : des combats rapides en duo, avec des améliorations à choisir entre chaque manche.",
@@ -78,7 +79,7 @@
               en: "A Mario Party-style board game packed with minigames and dirty tricks. Perfect for ruining friendships.",
               ar: "لعبة لوحية على طريقة Mario Party مليئة بالألعاب المصغّرة والمقالب. مثالية لاختبار الصداقات." } },
 
-    { match: ["minecraft"], title: "Minecraft", url: "https://www.minecraft.net", studio: "Mojang", price: PAID,
+    { match: ["minecraft"], title: "Minecraft", logo: "https://upload.wikimedia.org/wikipedia/commons/1/14/Minecraft_Logo.png", url: "https://www.minecraft.net", studio: "Mojang", price: PAID,
       mode: { fr: "2v2", en: "2v2", ar: "2 ضد 2" },
       dur: { fr: "Variable", en: "Varies", ar: "متغيّرة" },
       desc: { fr: "Le célèbre jeu de construction et de survie, ici en affrontement 2v2. Le mode exact sera précisé par l'organisateur.",
@@ -100,14 +101,14 @@
               en: "You're dropped somewhere in the world and must guess where. As a pair, combine your clues to get as close as possible.",
               ar: "تجد نفسك في مكان ما من العالم وعليك تخمين موقعه. مع زميلك، اجمعا الأدلة لتقتربا قدر الإمكان." } },
 
-    { match: ["echecs", "chess"], title: { fr: "Échecs", en: "Chess", ar: "الشطرنج" }, url: "https://www.chess.com", price: FREE,
+    { match: ["echecs", "chess"], title: { fr: "Échecs", en: "Chess", ar: "الشطرنج" }, logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Orange_Knight_Xogos_da_Meiga_chess_icons_family.svg/960px-Orange_Knight_Xogos_da_Meiga_chess_icons_family.svg.png", url: "https://www.chess.com", price: FREE,
       mode: { fr: "Relais en équipe", en: "Team relay", ar: "تتابع جماعي" },
       dur: { fr: "≈ 10 min", en: "≈ 10 min", ar: "≈ 10 دقائق" },
       desc: { fr: "Des parties d'échecs rapides en relais : les deux coéquipiers jouent à tour de rôle pour leur équipe.",
               en: "Fast chess games played as a relay: both teammates take turns playing for their team.",
               ar: "مباريات شطرنج سريعة بنظام التتابع: يلعب الزميلان بالتناوب لصالح فريقهما." } },
 
-    { match: ["osu"], title: "osu!", url: "https://osu.ppy.sh", studio: "ppy", price: FREE,
+    { match: ["osu"], title: "osu!", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Osu%21_Logo_2016.svg/960px-Osu%21_Logo_2016.svg.png", url: "https://osu.ppy.sh", studio: "ppy", price: FREE,
       mode: { fr: "Team VS", en: "Team VS", ar: "Team VS" },
       dur: { fr: "≈ 5 min par map", en: "≈ 5 min per map", ar: "≈ 5 دقائق لكل خريطة" },
       desc: { fr: "Le jeu de rythme où l'on clique sur des cercles au tempo de la musique. En Team VS, les scores des coéquipiers s'additionnent.",
@@ -135,14 +136,14 @@
               en: "A tough, precise platformer: climb a mountain by chaining jumps and dashes. The best combined time wins.",
               ar: "لعبة منصات صعبة ودقيقة: تسلّق جبلًا بسلسلة من القفزات والاندفاعات. يفوز أفضل وقت مجمّع." } },
 
-    { match: ["fortnite"], title: "Fortnite", url: "https://www.fortnite.com", studio: "Epic Games", price: FREE,
+    { match: ["fortnite"], title: "Fortnite", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Fortnite_logo_2.svg/960px-Fortnite_logo_2.svg.png", whiten: true, url: "https://www.fortnite.com", studio: "Epic Games", price: FREE,
       mode: { fr: "Build battle 2v2", en: "2v2 build battle", ar: "معركة بناء 2 ضد 2" },
       dur: { fr: "≈ 10 min", en: "≈ 10 min", ar: "≈ 10 دقائق" },
       desc: { fr: "Des combats en 2v2 où l'on construit murs et rampes en un éclair pour prendre l'avantage sur ses adversaires.",
               en: "2v2 fights where you build walls and ramps in a flash to get the upper hand.",
               ar: "معارك 2 ضد 2 تبني فيها الجدران والمنحدرات بسرعة البرق للتفوّق على خصومك." } },
 
-    { match: ["clash royale"], title: "Clash Royale", url: "https://clashroyale.com", studio: "Supercell", price: FREE,
+    { match: ["clash royale"], title: "Clash Royale", logo: "https://upload.wikimedia.org/wikipedia/en/b/b8/Clash_Royale_game_logo.png", url: "https://clashroyale.com", studio: "Supercell", price: FREE,
       mode: { fr: "2v2", en: "2v2", ar: "2 ضد 2" },
       dur: { fr: "≈ 4 min", en: "≈ 4 min", ar: "≈ 4 دقائق" },
       desc: { fr: "Un jeu de cartes et de stratégie en temps réel : on déploie ses troupes pour détruire les tours adverses. En 2v2, on partage l'arène avec son coéquipier.",
