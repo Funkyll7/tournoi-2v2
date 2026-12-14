@@ -232,6 +232,7 @@
     async saveGame(g) {
       const row = { name: g.name, genre: g.genre || "", active: g.active !== false };
       if (g.sort !== undefined) row.sort = g.sort;
+      if (g.rules !== undefined) row.rules = g.rules;
       if (g.id) chk(await sb.from("games").update(row).eq("id", g.id));
       else chk(await sb.from("games").insert(row));
     },

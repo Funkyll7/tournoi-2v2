@@ -196,3 +196,12 @@ html[lang="ar"] :is(h1, h2, h3, p, span, b, legend, button, a, li, label) { unic
 .sheet .hero.logo-only::after { display: none; }
 .sheet .hero.logo-only img.logo { position: static; width: 55%; max-height: 65%; }
 .logo.whiten { filter: brightness(0) invert(1) drop-shadow(0 4px 10px rgb(0 0 0 / .45)) !important; }
+
+/* Règles de l'événement dans la fiche */
+.sheet .rules { background: color-mix(in oklab, var(--color-secondary) 8%, var(--color-base-100)); border: 1px solid color-mix(in oklab, var(--color-secondary) 30%, transparent);
+  border-radius: 12px; padding: .9rem 1rem; }
+.sheet .rules h3 { color: var(--color-secondary); margin-bottom: .4rem; }
+.sheet .rules p { margin: .35rem 0; }
+.sheet .rules-list { margin: .35rem 0; padding-inline-start: 1.2rem; list-style: disc; }
+.sheet .rules-list li { margin: .2rem 0; }
+.sheet .rules-list li::marker { color: var(--color-secondary); }

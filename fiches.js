@@ -150,6 +150,13 @@
               en: "A real-time card strategy game: deploy troops to destroy enemy towers. In 2v2, you share the arena with your teammate.",
               ar: "لعبة بطاقات واستراتيجية في الوقت الحقيقي: انشر قواتك لتدمير أبراج الخصم. في 2 ضد 2 تتقاسم الساحة مع زميلك." } },
 
+    { match: ["brawl stars"], title: "Brawl Stars", url: "https://supercell.com/en/games/brawlstars/", studio: "Supercell", price: FREE,
+      mode: { fr: "Duo", en: "Duo", ar: "ثنائي" },
+      dur: { fr: "≈ 3 min", en: "≈ 3 min", ar: "≈ 3 دقائق" },
+      desc: { fr: "Des combats rapides et colorés avec des « brawlers » aux pouvoirs uniques. En duo, on survit et on élimine les autres équipes ensemble. Jeu mobile, jouable sur PC via Google Play Jeux.",
+              en: "Fast, colourful battles with brawlers who each have unique powers. In Duo, you survive and take out the other teams together. A mobile game, playable on PC via Google Play Games.",
+              ar: "معارك سريعة وملوّنة بشخصيات لكل منها قدرات فريدة. في نمط الثنائي تنجوان معًا وتقضيان على الفرق الأخرى. لعبة للهاتف يمكن لعبها على الحاسوب عبر Google Play Games." } },
+
     { match: ["fifa", "ea sports fc", "fc "], title: "EA Sports FC",
       img: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080220/ff6a3779f1ca83aae8ad3878454f6c11008ea24d/header.jpg",
       url: "https://store.steampowered.com/app/4080220/", studio: "EA Sports", price: PAID,

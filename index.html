@@ -9,11 +9,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=13" />
-  <script src="config.js?v=13"></script>
-  <script src="i18n.js?v=13"></script>
-  <script src="fiches.js?v=13"></script>
-  <script src="db.js?v=13"></script>
+  <link rel="stylesheet" href="style.css?v=14" />
+  <script src="config.js?v=14"></script>
+  <script src="i18n.js?v=14"></script>
+  <script src="fiches.js?v=14"></script>
+  <script src="db.js?v=14"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
@@ -284,6 +284,7 @@
           <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost" aria-label="${t("close")}"><i data-lucide="x"></i></button></form>
         </div>
         <p class="mt-4">${f ? esc(I18N.pick(f.desc)) : t("no_sheet")}</p>
+        ${rulesHtml(g)}
         ${f ? `<dl class="facts mt-5">${fact("f_mode", I18N.pick(f.mode))}${fact("f_dur", I18N.pick(f.dur))}${fact("f_price", I18N.pick(f.price))}${fact("f_studio", f.studio)}</dl>` : ""}
         <div class="flex flex-wrap gap-2 mt-6">
           ${canPick ? `<button type="button" class="btn ${picked ? "btn-outline btn-primary" : "btn-primary"}" id="sheetPick" ${!picked && picks.length >= 10 ? "disabled" : ""}>
@@ -292,6 +293,22 @@
         </div>
       </div>`;
     icons();
+  }
+  // Règles saisies dans l'admin : « - » en début de ligne = puce
+  function rulesHtml(g) {
+    const r = g.rules || {};
+    const txt = (r[I18N.lang] || r.fr || r.en || r.ar || "").trim();
+    if (!txt) return "";
+    let html = "", list = [];
+    const flush = () => { if (list.length) { html += `<ul class="rules-list">${list.join("")}</ul>`; list = []; } };
+    for (const line of txt.split(/\r?\n/)) {
+      const l = line.trim();
+      if (!l) { flush(); continue; }
+      const m = l.match(/^[-•*]\s*(.*)$/);
+      if (m) list.push(`<li dir="auto">${esc(m[1])}</li>`); else { flush(); html += `<p dir="auto">${esc(l)}</p>`; }
+    }
+    flush();
+    return `<section class="rules mt-5"><h3 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="scroll-text"></i> ${t("rules_title")}</h3>${html}</section>`;
   }
   function openSheet(id) { sheetId = id; renderSheet(); $("sheet").showModal(); }
   $("sheetBox").addEventListener("click", (e) => {

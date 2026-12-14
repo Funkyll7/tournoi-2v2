@@ -45,6 +45,7 @@ La clé *anon* est faite pour être publique : la sécurité repose sur les règ
 - **Connexion Discord** : chaque joueur se connecte avec Discord avant de voter. Un compte Discord = une inscription ; en revenant sur le site, il retrouve son vote et peut le modifier, mais jamais voter deux fois. Mise en place : lancer `supabase-discord.sql` dans le SQL Editor, puis activer le fournisseur Discord dans Supabase (Authentication → Sign In / Providers) et renseigner l'URL du site dans Authentication → URL Configuration.
 - **Équipes** : chaque joueur crée une équipe, rejoint une équipe qui a une place libre, ou reste sans équipe. 2 joueurs maximum par équipe (bloqué côté base de données). Une équipe vide est supprimée automatiquement ; l'admin peut dissoudre une équipe. Mise en place : lancer `supabase-teams.sql` après `supabase-discord.sql`.
 - **Cartes et fiches de jeux** : chaque jeu s'affiche avec son image et son logo. Le sticker « Fiche du jeu » ouvre sa fiche détaillée, d'où l'on peut aussi l'ajouter à son top 10. Les fiches sont dans `fiches.js` ; un jeu sans fiche garde une carte aux couleurs du site.
+- **Règles de l'événement** : dans l'admin (Gérer les jeux → Règles), on écrit les règles de chaque jeu en FR / EN / AR. Elles s'affichent dans la fiche du jeu ; une ligne commençant par « - » devient une puce.
 - **Langues** : le site public existe en français, anglais et arabe (de droite à gauche), avec un sélecteur en haut de page. On peut aussi forcer une langue avec `?lang=en` ou `?lang=ar` dans l'adresse. Les textes sont dans `i18n.js`, le titre et le sous-titre dans `config.js`. La page admin reste en français.
 - **Vote** : le 1er choix rapporte 10 points, le 10e en rapporte 1. Le classement de l'admin additionne les points de tous les joueurs.
 - **Jeux** : 35 jeux PC classés par genre (FPS, Stratégie, Combat…). Dans l'admin, tu peux en ajouter, les renommer, changer leur genre ou leur ordre, ou les désactiver (un jeu désactivé est masqué sur le site mais garde ses votes).
@@ -60,6 +61,7 @@ La clé *anon* est faite pour être publique : la sécurité repose sur les règ
 | `style.css` | Thème « Wada 217 » pour DaisyUI |
 | `fiches.js` | Fiches des jeux (images Steam, description, mode, durée, prix, studio) en FR / EN / AR |
 | `i18n.js` | Traductions FR / EN / AR du site public |
+| `supabase-regles.sql` | Mise à jour : règles de l'événement par jeu + Brawl Stars |
 | `supabase-teams.sql` | Mise à jour : équipes de 2 joueurs maximum |
 | `supabase-discord.sql` | Mise à jour : connexion Discord, 1 compte = 1 vote |
 | `supabase.sql` | Tables, sécurité, fonction d'inscription, 35 jeux PC de départ |

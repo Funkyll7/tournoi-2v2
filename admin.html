@@ -9,9 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=13" />
-  <script src="config.js?v=13"></script>
-  <script src="db.js?v=13"></script>
+  <link rel="stylesheet" href="style.css?v=14" />
+  <script src="config.js?v=14"></script>
+  <script src="db.js?v=14"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
@@ -95,12 +95,37 @@
       </form>
       <p class="text-sm ink-muted mb-5">Utilise ▲▼ pour changer l'ordre d'affichage sur le site : c'est enregistré tout de suite. Un jeu désactivé n'apparaît plus sur le site mais garde ses votes.</p>
       <div class="overflow-x-auto"><table class="table table-sm">
-        <thead><tr><th class="w-28">Ordre</th><th>Nom</th><th>Genre</th><th>Actif</th><th></th></tr></thead>
+        <thead><tr><th class="w-28">Ordre</th><th>Nom</th><th>Genre</th><th>Règles</th><th>Actif</th><th></th></tr></thead>
         <tbody id="gamesBody"></tbody>
       </table></div>
     </section>
   </main>
 </section>
+
+<dialog id="rulesModal" class="modal">
+  <form class="modal-box max-w-2xl" id="rulesForm">
+    <h3 class="text-2xl font-extrabold">Règles de l'événement</h3>
+    <p class="text-sm ink-muted mt-1" id="rulesGame"></p>
+    <p class="text-sm ink-muted mt-3">Elles s'affichent dans la fiche du jeu. Une ligne qui commence par « - » devient une puce. Si une langue est vide, le site affiche la version française.</p>
+    <fieldset class="fieldset mt-3">
+      <legend class="fieldset-legend">Français</legend>
+      <textarea class="textarea w-full h-32" id="rules-fr" placeholder="- Format : 2 manches gagnantes&#10;- Carte imposée : DFH Stadium&#10;- Égalité : prolongation en but en or"></textarea>
+    </fieldset>
+    <fieldset class="fieldset">
+      <legend class="fieldset-legend">English</legend>
+      <textarea class="textarea w-full h-28" id="rules-en"></textarea>
+    </fieldset>
+    <fieldset class="fieldset">
+      <legend class="fieldset-legend">العربية</legend>
+      <textarea class="textarea w-full h-28" id="rules-ar" dir="rtl"></textarea>
+    </fieldset>
+    <div class="modal-action">
+      <button type="button" class="btn btn-ghost" id="rulesCancel">Annuler</button>
+      <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Enregistrer les règles</button>
+    </div>
+  </form>
+  <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+</dialog>
 
 <div class="toast toast-end" id="toast"></div>
 
@@ -111,6 +136,7 @@
   const icons = () => window.lucide && lucide.createIcons();
   let games = [], players = [], votes = [], teams = [];
   const teamName = (id) => (teams.find((t) => t.id === id) || {}).name;
+  const hasRules = (g) => !!(g.rules && Object.values(g.rules).some((v) => (v || "").trim()));
 
   $("dashTitle").textContent = (DB.cfg.TITLE && DB.cfg.TITLE.fr) || DB.cfg.TITLE || "Tournoi 2v2";
   if (DB.DEMO) $("demoHint").classList.remove("hidden");
@@ -211,6 +237,7 @@
         <button class="btn btn-xs btn-ghost px-1" title="Monter" data-move="-1" ${i === 0 ? "disabled" : ""}><i data-lucide="chevron-up"></i></button><button class="btn btn-xs btn-ghost px-1" title="Descendre" data-move="1" ${i === games.length - 1 ? "disabled" : ""}><i data-lucide="chevron-down"></i></button></td>
       <td><input type="text" class="input input-xs w-full min-w-48 g-name" value="${esc(g.name)}" /></td>
       <td><input type="text" class="input input-xs w-32 g-genre" value="${esc(g.genre || "")}" list="genreList" /></td>
+      <td><button class="btn btn-xs ${hasRules(g) ? "btn-secondary btn-soft" : "btn-ghost border-base-300"}" data-rules><i data-lucide="${hasRules(g) ? "scroll-text" : "plus"}"></i> ${hasRules(g) ? "Modifier" : "Ajouter"}</button></td>
       <td><input type="checkbox" class="toggle toggle-sm toggle-secondary g-active" ${g.active ? "checked" : ""} /></td>
       <td class="whitespace-nowrap"><button class="btn btn-xs btn-secondary" data-save-game>Enregistrer</button>
         <button class="btn btn-xs btn-error btn-outline" data-del-game><i data-lucide="trash-2"></i></button></td></tr>`).join("");
@@ -236,6 +263,13 @@
         render();                         // affichage immédiat
         await renumber(); return;         // puis enregistrement
       }
+      if (t.hasAttribute("data-rules")) {
+        const g = games.find((x) => x.id === t.closest("tr").dataset.id); if (!g) return;
+        rulesId = g.id;
+        $("rulesGame").textContent = g.name;
+        ["fr", "en", "ar"].forEach((l) => { $("rules-" + l).value = (g.rules && g.rules[l]) || ""; });
+        $("rulesModal").showModal(); return;
+      }
       if (t.hasAttribute("data-save-game")) {
         const tr = t.closest("tr");
         await DB.saveGame({ id: tr.dataset.id, name: tr.querySelector(".g-name").value.trim(), genre: tr.querySelector(".g-genre").value.trim(),
@@ -249,6 +283,20 @@
         await renumber(); flash("Jeu supprimé.", true); load();
       }
     } catch (err) { flash(err.message); }
+  });
+
+  let rulesId = null;
+  $("rulesCancel").addEventListener("click", () => $("rulesModal").close());
+  $("rulesForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const g = games.find((x) => x.id === rulesId); if (!g) return;
+    const rules = {}; ["fr", "en", "ar"].forEach((l) => { const v = $("rules-" + l).value.trim(); if (v) rules[l] = v; });
+    try {
+      await DB.saveGame({ id: g.id, name: g.name, genre: g.genre, active: g.active, rules });
+      g.rules = rules; $("rulesModal").close(); flash("Règles enregistrées.", true); render();
+    } catch (err) {
+      flash(/rules/.test(err.message) ? "Lance d'abord supabase-regles.sql dans Supabase." : err.message);
+    }
   });
 
   $("addGameForm").addEventListener("submit", async (e) => {
