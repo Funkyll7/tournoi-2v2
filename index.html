@@ -39,7 +39,24 @@
 
   <!-- INSCRIPTION -->
   <section id="tab-register">
-    <form id="regForm" class="grid lg:grid-cols-[1fr_340px] gap-6 items-start" autocomplete="off">
+    <div id="loginCard" class="paper p-8 max-w-xl hidden">
+      <div class="wada-bar mb-5"><span></span><span></span><span></span></div>
+      <h2 class="text-3xl font-extrabold">Connecte-toi pour voter</h2>
+      <p class="ink-muted mt-2 mb-6">Un compte Discord = une inscription. Tu pourras revenir quand tu veux pour modifier ton duo ou ton top 10.</p>
+      <button type="button" id="discordBtn" class="btn btn-lg discord-btn"><i data-lucide="message-circle"></i> Se connecter avec Discord</button>
+      <div id="loginMsg" class="mt-3"></div>
+    </div>
+
+    <div id="userBar" class="hidden flex flex-wrap items-center gap-3 mb-4">
+      <div class="avatar hidden" id="userAvatarWrap"><div class="w-9 rounded-full"><img id="userAvatar" alt="" /></div></div>
+      <span>Connecté en tant que <b id="userName"></b></span>
+      <button type="button" id="logoutBtn" class="btn btn-ghost btn-xs"><i data-lucide="log-out"></i> Déconnexion</button>
+    </div>
+    <div id="alreadyMsg" role="alert" class="alert alert-info alert-soft mb-4 hidden">
+      <i data-lucide="info"></i><span>Tu es déjà inscrit : ton vote est chargé ci-dessous. Modifie ce que tu veux puis clique sur « Mettre à jour mon vote ».</span>
+    </div>
+
+    <form id="regForm" class="grid lg:grid-cols-[1fr_340px] gap-6 items-start hidden" autocomplete="off">
       <div class="paper p-6">
         <h2 class="text-2xl font-extrabold flex items-center gap-3 mb-2">
           <span class="badge badge-primary badge-lg font-sans">1</span> Qui es-tu ?</h2>
@@ -56,11 +73,6 @@
           <fieldset class="fieldset">
             <legend class="fieldset-legend">Nom de votre équipe</legend>
             <label class="input w-full"><i data-lucide="shield"></i><input type="text" id="team" maxlength="40" placeholder="Optionnel" /></label>
-          </fieldset>
-          <fieldset class="fieldset">
-            <legend class="fieldset-legend">Discord / contact</legend>
-            <label class="input w-full"><i data-lucide="message-circle"></i><input type="text" id="contact" maxlength="80" placeholder="Optionnel" /></label>
-            <p class="label">Visible uniquement par l'organisateur.</p>
           </fieldset>
         </div>
 
@@ -88,7 +100,7 @@
       <h2 class="text-3xl font-extrabold">C'est validé !</h2>
       <p id="successText" class="ink-muted mt-2 mb-4"></p>
       <ol id="successList" class="flex flex-col gap-1.5 mb-6"></ol>
-      <button class="btn btn-secondary btn-outline" id="againBtn"><i data-lucide="rotate-ccw"></i> Inscrire quelqu'un d'autre</button>
+      <button class="btn btn-secondary btn-outline" id="againBtn"><i data-lucide="pencil"></i> Modifier mon vote</button>
     </div>
   </section>
 
@@ -109,7 +121,7 @@
   const { esc, norm } = DB;
   const $ = (id) => document.getElementById(id);
   const icons = () => window.lucide && lucide.createIcons();
-  let games = [], picks = [], filter = "Tous";
+  let games = [], picks = [], filter = "Tous", registered = false;
 
   $("title").textContent = DB.cfg.TITLE || "Tournoi 2v2";
   $("subtitle").textContent = DB.cfg.SUBTITLE || "";
@@ -169,7 +181,7 @@
     $("progress").value = picks.length;
     const left = 10 - picks.length;
     $("submitBtn").disabled = left !== 0;
-    $("submitBtn").textContent = left === 0 ? "Valider mon inscription" : `Encore ${left} jeu${left > 1 ? "x" : ""} à choisir`;
+    $("submitBtn").textContent = left === 0 ? (registered ? "Mettre à jour mon vote" : "Valider mon inscription") : `Encore ${left} jeu${left > 1 ? "x" : ""} à choisir`;
     icons();
   }
   $("picks").addEventListener("click", (e) => {
@@ -183,13 +195,15 @@
 
   $("regForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const r = { pseudo: $("pseudo").value.trim(), partner: $("partner").value.trim(), team: $("team").value.trim(), contact: $("contact").value.trim(), gameIds: picks.slice() };
+    const r = { pseudo: $("pseudo").value.trim(), partner: $("partner").value.trim(), team: $("team").value.trim(), gameIds: picks.slice() };
     $("formMsg").innerHTML = "";
     $("submitBtn").disabled = true;
     try {
       await DB.register(r);
+      const wasUpdate = registered; registered = true;
+      $("alreadyMsg").classList.add("hidden");
       const byId = Object.fromEntries(games.map((g) => [g.id, g]));
-      $("successText").textContent = `${r.pseudo}, tu es inscrit·e en duo avec ${r.partner}${r.team ? " (équipe « " + r.team + " »)" : ""}. Voici ton top 10 :`;
+      $("successText").textContent = `${r.pseudo}, ${wasUpdate ? "ton vote est mis à jour" : "tu es inscrit·e"} en duo avec ${r.partner}${r.team ? " (équipe « " + r.team + " »)" : ""}. Voici ton top 10 :`;
       $("successList").innerHTML = picks.map((id, i) => `<li class="pick-row"><span class="n">${i + 1}</span><span class="t">${esc(byId[id]?.name)}</span></li>`).join("");
       $("regForm").classList.add("hidden"); $("success").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -200,9 +214,36 @@
     }
   });
   $("againBtn").addEventListener("click", () => {
-    $("regForm").reset(); picks = []; renderGames(); renderPicks();
-    $("success").classList.add("hidden"); $("regForm").classList.remove("hidden");
+    $("success").classList.add("hidden"); $("regForm").classList.remove("hidden"); renderPicks();
   });
+
+  // Connexion Discord
+  $("discordBtn").addEventListener("click", async () => {
+    $("discordBtn").disabled = true;
+    try { await DB.loginDiscord(); }
+    catch (err) { $("discordBtn").disabled = false; $("loginMsg").innerHTML = `<div role="alert" class="alert alert-error alert-soft text-sm">${esc(err.message)}</div>`; }
+  });
+  $("logoutBtn").addEventListener("click", async () => { await DB.logoutPlayer(); location.reload(); });
+
+  async function initUser() {
+    const user = await DB.getUser().catch(() => null);
+    if (!user) { $("loginCard").classList.remove("hidden"); icons(); return; }
+    $("userName").textContent = user.name;
+    if (user.avatar) { $("userAvatar").src = user.avatar; $("userAvatarWrap").classList.remove("hidden"); }
+    $("userBar").classList.remove("hidden");
+    const mine = await DB.getMyRegistration().catch(() => null);
+    if (mine) {
+      registered = true;
+      $("pseudo").value = mine.player.pseudo; $("partner").value = mine.player.partner; $("team").value = mine.player.team_name || "";
+      const active = new Set(games.map((g) => g.id));
+      picks = mine.gameIds.filter((id) => active.has(id));
+      $("alreadyMsg").classList.remove("hidden");
+    } else if (!$("pseudo").value) {
+      $("pseudo").value = user.name || "";
+    }
+    $("regForm").classList.remove("hidden");
+    renderGames(); renderPicks();
+  }
 
   async function loadPlayers() {
     try {
@@ -226,7 +267,7 @@
   }
 
   (async () => {
-    try { games = await DB.getGames(false); renderGenres(); renderGames(); renderPicks(); }
+    try { games = await DB.getGames(false); renderGenres(); renderGames(); renderPicks(); await initUser(); }
     catch (err) { $("games").innerHTML = `<div role="alert" class="alert alert-error alert-soft">Impossible de charger les jeux : ${esc(err.message)}</div>`; }
     loadPlayers(); icons();
   })();

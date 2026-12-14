@@ -79,7 +79,7 @@
           <button class="btn btn-sm btn-secondary btn-outline" id="csvBtn"><i data-lucide="download"></i> Exporter en CSV</button>
         </div>
         <div class="overflow-x-auto"><table class="table table-zebra">
-          <thead><tr><th>Pseudo</th><th>Coéquipier</th><th>Équipe</th><th>Contact</th><th>Inscrit le</th><th>Top 10</th><th></th></tr></thead>
+          <thead><tr><th>Pseudo</th><th>Coéquipier</th><th>Équipe</th><th>Discord</th><th>Inscrit le</th><th>Top 10</th><th></th></tr></thead>
           <tbody id="playersBody"></tbody>
         </table></div>
       </div>
@@ -187,7 +187,7 @@
     const gName = Object.fromEntries(games.map((g) => [g.id, g.name]));
     $("playersBody").innerHTML = players.map((p) => {
       const top = votes.filter((v) => v.player_id === p.id).sort((a, b) => a.rank - b.rank);
-      return `<tr><td class="font-semibold">${esc(p.pseudo)}</td><td>${esc(p.partner)}</td><td>${esc(p.team_name || "—")}</td><td>${esc(p.contact || "—")}</td>
+      return `<tr><td class="font-semibold">${esc(p.pseudo)}</td><td>${esc(p.partner)}</td><td>${esc(p.team_name || "—")}</td><td>${esc(p.discord_name || p.contact || "—")}</td>
         <td class="ink-muted whitespace-nowrap">${new Date(p.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</td>
         <td><details><summary class="link link-secondary cursor-pointer">Voir</summary><ol class="list-decimal pl-5 mt-1 text-sm">${top.map((v) => `<li>${esc(gName[v.game_id] || "Jeu supprimé")}</li>`).join("")}</ol></details></td>
         <td><button class="btn btn-xs btn-error btn-outline" data-del-player="${esc(p.id)}"><i data-lucide="trash-2"></i></button></td></tr>`;
@@ -238,10 +238,10 @@
   $("csvBtn").addEventListener("click", () => {
     const gName = Object.fromEntries(games.map((g) => [g.id, g.name]));
     const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
-    const rows = [["Pseudo", "Coéquipier", "Équipe", "Contact", "Inscrit le", ...Array.from({ length: 10 }, (_, i) => "Choix " + (i + 1))]];
+    const rows = [["Pseudo", "Coéquipier", "Équipe", "Discord", "Inscrit le", ...Array.from({ length: 10 }, (_, i) => "Choix " + (i + 1))]];
     for (const p of players) {
       const top = votes.filter((v) => v.player_id === p.id).sort((a, b) => a.rank - b.rank).map((v) => gName[v.game_id] || "");
-      rows.push([p.pseudo, p.partner, p.team_name, p.contact, p.created_at, ...top]);
+      rows.push([p.pseudo, p.partner, p.team_name, p.discord_name || p.contact, p.created_at, ...top]);
     }
     const blob = new Blob(["﻿" + rows.map((r) => r.map(q).join(";")).join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "inscrits-tournoi.csv"; a.click();

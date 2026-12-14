@@ -95,20 +95,31 @@
       const g = demoGames().slice().sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
       return all ? g : g.filter((x) => x.active);
     },
+    async getUser() { return LS.get("t_user", null); },
+    async loginDiscord() {
+      LS.set("t_user", { id: "demo-" + uid(), name: "Joueur démo " + Math.floor(Math.random() * 100) });
+      location.reload();
+    },
+    async logoutPlayer() { LS.set("t_user", null); },
+    async getMyRegistration() {
+      const u = LS.get("t_user", null); if (!u) return null;
+      const p = LS.get("t_players", []).find((x) => x.user_id === u.id); if (!p) return null;
+      const gameIds = LS.get("t_votes", []).filter((v) => v.player_id === p.id).sort((a, b) => a.rank - b.rank).map((v) => v.game_id);
+      return { player: p, gameIds };
+    },
     async register(r) {
       validateRegistration(r);
+      const u = LS.get("t_user", null);
+      if (!u) throw new Error("Connecte-toi avec Discord pour voter.");
       const players = LS.get("t_players", []);
-      if (players.some((p) => norm(p.pseudo) === norm(r.pseudo))) throw new Error("Ce pseudo est déjà inscrit.");
+      if (players.some((p) => norm(p.pseudo) === norm(r.pseudo) && p.user_id !== u.id)) throw new Error("Ce pseudo est déjà pris.");
       const active = new Set(demoGames().filter((g) => g.active).map((g) => g.id));
       if (!r.gameIds.every((id) => active.has(id))) throw new Error("Un des jeux choisis n'est plus disponible.");
-      const p = {
-        id: uid(), pseudo: r.pseudo.trim(), partner: r.partner.trim(),
-        team_name: (r.team || "").trim() || null, contact: (r.contact || "").trim() || null,
-        created_at: new Date().toISOString(),
-      };
-      players.push(p);
+      let p = players.find((x) => x.user_id === u.id);
+      if (!p) { p = { id: uid(), user_id: u.id, created_at: new Date().toISOString() }; players.push(p); }
+      Object.assign(p, { pseudo: r.pseudo.trim(), partner: r.partner.trim(), team_name: (r.team || "").trim() || null, discord_name: u.name });
       LS.set("t_players", players);
-      const votes = LS.get("t_votes", []);
+      const votes = LS.get("t_votes", []).filter((v) => v.player_id !== p.id);
       r.gameIds.forEach((gid, i) => votes.push({ player_id: p.id, game_id: gid, rank: i + 1 }));
       LS.set("t_votes", votes);
     },
@@ -155,11 +166,27 @@
       if (!all) q = q.eq("active", true);
       return chk(await q);
     },
+    async getUser() {
+      const { data } = await sb.auth.getSession();
+      const s = data.session; if (!s) return null;
+      const m = s.user.user_metadata || {};
+      return { id: s.user.id, name: m.full_name || m.name || (m.custom_claims && m.custom_claims.global_name) || s.user.email, avatar: m.avatar_url || null };
+    },
+    async loginDiscord() {
+      const { error } = await sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
+      if (error) throw new Error(error.message);
+    },
+    async logoutPlayer() { await sb.auth.signOut(); },
+    async getMyRegistration() {
+      const u = await live.getUser(); if (!u) return null;
+      const p = chk(await sb.from("players").select("*").eq("user_id", u.id).maybeSingle());
+      if (!p) return null;
+      const v = chk(await sb.from("votes").select("game_id, rank").eq("player_id", p.id).order("rank"));
+      return { player: p, gameIds: v.map((x) => x.game_id) };
+    },
     async register(r) {
       validateRegistration(r);
-      chk(await sb.rpc("register_player", {
-        p_pseudo: r.pseudo, p_partner: r.partner, p_team: r.team || "", p_contact: r.contact || "", p_games: r.gameIds,
-      }));
+      chk(await sb.rpc("register_player", { p_pseudo: r.pseudo, p_partner: r.partner, p_team: r.team || "", p_games: r.gameIds }));
     },
     async getPublicPlayers() { return chk(await sb.from("public_players").select("*").order("created_at")); },
     async session() {

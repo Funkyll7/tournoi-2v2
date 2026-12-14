@@ -83,3 +83,7 @@ body { font-family: Inter, system-ui, sans-serif; background: var(--color-base-1
 .text-primary { color: var(--color-primary); }
 .text-secondary { color: var(--color-secondary); }
 .border-base-300 { border-color: var(--color-base-300); }
+
+/* Bouton Discord */
+.discord-btn { background: #5865f2; border-color: #5865f2; color: #fff; }
+.discord-btn:hover { background: #4752c4; border-color: #4752c4; }
