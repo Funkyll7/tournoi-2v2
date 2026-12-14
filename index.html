@@ -153,6 +153,7 @@
     document.querySelectorAll("[data-lang]").forEach((b) => {
       b.classList.toggle("btn-accent", b.dataset.lang === I18N.lang);
       b.classList.toggle("btn-ghost", b.dataset.lang !== I18N.lang);
+      b.classList.toggle("lang-off", b.dataset.lang !== I18N.lang);
     });
     renderAll();
   }

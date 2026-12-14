@@ -100,3 +100,7 @@ html[lang="ar"] body { font-family: "Noto Sans Arabic", Inter, system-ui, sans-s
 html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .font-mincho { font-family: "Amiri", "Noto Sans Arabic", serif; }
 html[lang="ar"] .tracking-\[\.2em\] { letter-spacing: 0; }
 html[dir="rtl"] [data-lucide="chevron-up"], html[dir="rtl"] [data-lucide="chevron-down"] { transform: none; }
+
+/* Sélecteur de langue sur le bandeau sombre */
+.lang-off { color: var(--color-neutral-content); border-color: color-mix(in oklab, var(--color-neutral-content) 30%, transparent); }
+.lang-off:hover { background: color-mix(in oklab, var(--color-neutral-content) 15%, transparent); }
