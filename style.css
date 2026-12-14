@@ -110,3 +110,80 @@ html[lang="ar"] :is(h1, h2, h3, p, span, b, legend, button, a, li, label) { unic
   color: var(--color-neutral-content); background: transparent; transition: background .15s, color .15s; }
 .lang-switch button:hover { background: rgba(246, 239, 227, .18); }
 .lang-switch button.active { background: var(--color-accent); color: var(--color-accent-content); }
+
+/* ═════ Cartes de jeux v2 + sticker « Fiche du jeu » + fiche ═════ */
+/* ───── Carte de jeu v2 ───── */
+.gcard { position: relative; border-radius: 14px; background: var(--color-base-100);
+  border: 1px solid var(--color-base-300); box-shadow: 0 1px 2px rgb(43 29 25 / .06);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.gcard:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -8px rgb(43 29 25 / .28); border-color: var(--color-accent); }
+.gcard.picked { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary), 0 10px 24px -10px rgb(134 45 37 / .45); }
+
+/* Le bouton principal couvre toute la carte (sélection) */
+.gcard .pick { all: unset; display: block; cursor: pointer; border-radius: 14px; width: 100%; }
+.gcard .pick:focus-visible { outline: 3px solid var(--color-secondary); outline-offset: 3px; }
+
+/* Visuel : image du jeu + logo détouré */
+.gcard .art { position: relative; aspect-ratio: 16 / 9; border-radius: 13px 13px 0 0; overflow: hidden;
+  background: linear-gradient(135deg, #2b1d19, #862d25); }
+.gcard .art .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04);
+  transition: transform .4s ease; }
+.gcard:hover .art .bg { transform: scale(1.1); }
+.gcard .art::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgb(43 29 25 / .05) 30%, rgb(43 29 25 / .72)); }
+.gcard .art .logo { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%;
+  width: 70%; max-height: 62%; object-fit: contain; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .5)); }
+
+/* Texte sous le visuel */
+.gcard .meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem .9rem .85rem; }
+.gcard .meta .n { font-weight: 700; line-height: 1.25; }
+.gcard .meta .sub { font-size: .8rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+
+/* Rang sélectionné : médaillon en haut à gauche */
+.gcard .rank { position: absolute; z-index: 3; top: -10px; left: -10px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--color-primary); color: var(--color-primary-content);
+  font: 800 16px "Shippori Mincho", serif; box-shadow: 0 3px 8px rgb(0 0 0 / .3); border: 2px solid var(--color-base-100); }
+
+/* ───── Sticker « Fiche du jeu » qui se décolle ───── */
+@property --fold { syntax: "<length>"; inherits: false; initial-value: 14px; }
+.sticker { position: absolute; z-index: 4; top: 6px; right: 6px; min-width: 44px; min-height: 44px;
+  display: grid; place-items: center; cursor: pointer; border: 0; background: none; padding: 0; }
+.sticker .s { --fold: 14px; position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px 8px 11px; font: 800 13px Inter, sans-serif; color: #3a2019;
+  /* le coin haut-droit est découpé pour laisser voir le pli */
+  background: linear-gradient(225deg, transparent calc(var(--fold) * .7), #dda479 calc(var(--fold) * .7 + .5px));
+  border-radius: 9px; rotate: 5deg;
+  /* liseré blanc façon autocollant découpé */
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+          drop-shadow(0 3px 4px rgb(0 0 0 / .35));
+  transition: rotate .25s ease, --fold .25s ease, translate .25s ease; }
+/* le coin replié : on voit l'envers blanc du sticker */
+.sticker .s::after { content: ""; position: absolute; top: 0; right: 0; width: var(--fold); height: var(--fold);
+  background: linear-gradient(225deg, transparent 50%, #ffffff 50%, #e9e1d4 100%);
+  border-bottom-left-radius: 6px; box-shadow: -2px 2px 3px rgb(0 0 0 / .28); }
+.sticker:hover .s, .sticker:focus-visible .s, .gcard.peek .sticker .s { --fold: 26px; rotate: 1deg; translate: -2px 3px; }
+.sticker:focus-visible { outline: none; }
+.sticker:focus-visible .s { outline: 3px solid var(--color-secondary); outline-offset: 4px; }
+.sticker .s [data-lucide] { width: 15px; height: 15px; }
+/* au clic, le sticker s'arrache */
+.sticker.peel .s { animation: peel .5s cubic-bezier(.5, -.4, .7, 1) forwards; }
+@keyframes peel { 35% { --fold: 40px; rotate: -6deg; translate: -4px 6px; } 100% { rotate: -40deg; translate: 40px -60px; opacity: 0; } }
+
+/* Fiche du jeu */
+.sheet .hero { position: relative; aspect-ratio: 16 / 7; border-radius: 12px; overflow: hidden; background: #2b1d19; }
+.sheet .hero img.bg { width: 100%; height: 100%; object-fit: cover; }
+.sheet .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgb(43 29 25 / .8)); }
+.sheet .hero img.logo { position: absolute; z-index: 1; left: 1rem; bottom: .8rem; width: 45%; max-height: 55%; object-fit: contain; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .5)); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .5rem; }
+.facts div { background: var(--color-base-200); border-radius: 10px; padding: .6rem .75rem; }
+.facts dt { font-size: .75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+.facts dd { margin: 0; font-weight: 700; }
+
+
+/* Visuel de secours (jeu sans image) */
+.gcard .art.fallback { display: grid; place-items: center; background: var(--fb, linear-gradient(135deg, #862d25, #2b1d19)); }
+.gcard .art.fallback::after { background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / .18), transparent 60%); }
+.gcard .art.fallback .mono { position: relative; z-index: 1; font: 800 clamp(26px, 4vw, 40px)/1 "Shippori Mincho", serif; color: #fbf5ec;
+  text-align: center; padding: 0 1rem; text-shadow: 0 3px 12px rgb(0 0 0 / .35); }
+.sheet .hero.fallback { display: grid; place-items: center; background: var(--fb); }
+.sheet .hero.fallback .mono { position: relative; z-index: 1; font: 800 44px/1 "Shippori Mincho", serif; color: #fbf5ec; }
