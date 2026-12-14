@@ -95,12 +95,18 @@ body { font-family: Inter, system-ui, sans-serif; background: var(--color-base-1
 .team-option:hover { border-color: var(--color-accent); }
 .team-option.picked { border-color: var(--color-secondary); background: color-mix(in oklab, var(--color-secondary) 10%, var(--color-base-100)); }
 
-/* Arabe : polices adaptées, lecture de droite à gauche */
+/* Arabe : polices adaptées ; la mise en page reste identique, seul le texte suit le sens arabe */
 html[lang="ar"] body { font-family: "Noto Sans Arabic", Inter, system-ui, sans-serif; }
 html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .font-mincho { font-family: "Amiri", "Noto Sans Arabic", serif; }
 html[lang="ar"] .tracking-\[\.2em\] { letter-spacing: 0; }
-html[dir="rtl"] [data-lucide="chevron-up"], html[dir="rtl"] [data-lucide="chevron-down"] { transform: none; }
 
-/* Sélecteur de langue sur le bandeau sombre */
-.lang-off { color: var(--color-neutral-content); border-color: color-mix(in oklab, var(--color-neutral-content) 30%, transparent); }
-.lang-off:hover { background: color-mix(in oklab, var(--color-neutral-content) 15%, transparent); }
+html[lang="ar"] :is(h1, h2, h3, p, span, b, legend, button, a, li, label) { unicode-bidi: plaintext; }
+
+/* Sélecteur de langue */
+.lang-switch { display: inline-flex; align-items: center; gap: .25rem; padding: .3rem .35rem .3rem .7rem;
+  border-radius: 999px; background: rgba(246, 239, 227, .12); border: 1px solid rgba(246, 239, 227, .35); }
+.lang-switch [data-lucide] { color: var(--color-accent); margin-inline-end: .2rem; }
+.lang-switch button { cursor: pointer; border: 0; border-radius: 999px; padding: .35rem .8rem; font: 600 .85rem Inter, "Noto Sans Arabic", sans-serif;
+  color: var(--color-neutral-content); background: transparent; transition: background .15s, color .15s; }
+.lang-switch button:hover { background: rgba(246, 239, 227, .18); }
+.lang-switch button.active { background: var(--color-accent); color: var(--color-accent-content); }

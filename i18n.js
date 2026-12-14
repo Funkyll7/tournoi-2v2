@@ -240,7 +240,7 @@
     },
     apply(root) {
       document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.documentElement.dir = "ltr"; // la mise en page ne bascule jamais
       (root || document).querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = I18N.t(el.dataset.i18n); });
       (root || document).querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = I18N.t(el.dataset.i18nPh); });
       (root || document).querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = I18N.t(el.dataset.i18nTitle); });

@@ -12,13 +12,13 @@ window.TOURNOI_CONFIG = {
 
   // Titre et sous-titre dans chaque langue du site
   TITLE: {
-    fr: "Tournoi 2v2 entre potes",
-    en: "2v2 tournament with friends",
-    ar: "بطولة 2 ضد 2 بين الأصدقاء",
+    fr: "Layrical Tournament",
+    en: "Layrical Tournament",
+    ar: "Layrical Tournament",
   },
   SUBTITLE: {
-    fr: "Crée ou rejoins une équipe de 2 et vote pour tes 10 jeux préférés.",
-    en: "Create or join a team of 2 and vote for your 10 favourite games.",
-    ar: "أنشئ فريقًا من لاعبَين أو انضم إلى فريق، وصوّت لألعابك العشر المفضّلة.",
+    fr: "Crée ou rejoins une équipe de 2, puis vote pour tes 10 jeux préférés.",
+    en: "Create or join a team of 2, then vote for your 10 favourite games.",
+    ar: "أنشئ فريقًا من لاعبَين أو انضم إلى فريق، ثم صوّت لألعابك العشر المفضّلة.",
   },
 };
