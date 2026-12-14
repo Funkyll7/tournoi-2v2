@@ -194,8 +194,8 @@
 
   // Genres et précisions dans les noms de jeux
   const GENRES = {
-    en: { Sport: "Sports", FPS: "FPS", "Battle royale": "Battle royale", MOBA: "MOBA", "Stratégie": "Strategy", Combat: "Fighting", Fun: "Party", Course: "Racing", "Réflexion": "Brain games", Rythme: "Rhythm" },
-    ar: { Sport: "رياضة", FPS: "تصويب", "Battle royale": "باتل رويال", MOBA: "MOBA", "Stratégie": "استراتيجية", Combat: "قتال", Fun: "مرح", Course: "سباق", "Réflexion": "ألعاب ذهنية", Rythme: "إيقاع" },
+    en: { Sport: "Sports", FPS: "FPS", "Battle royale": "Battle royale", MOBA: "MOBA", "Stratégie": "Strategy", Combat: "Fighting", Fun: "Party", Course: "Racing", "Réflexion": "Brain games", Rythme: "Rhythm", Speedrun: "Speedrun" },
+    ar: { Sport: "رياضة", FPS: "تصويب", "Battle royale": "باتل رويال", MOBA: "MOBA", "Stratégie": "استراتيجية", Combat: "قتال", Fun: "مرح", Course: "سباق", "Réflexion": "ألعاب ذهنية", Rythme: "إيقاع", Speedrun: "سباق السرعة (Speedrun)" },
   };
   const NAME_PARTS = {
     en: [["(partie perso 2v2)", "(custom 2v2)"], ["(mode équipes)", "(team mode)"], ["(équipes)", "(teams)"], ["Échecs", "Chess"], ["(Duos)", "(Duos)"]],

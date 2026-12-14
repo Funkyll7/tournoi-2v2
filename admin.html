@@ -9,9 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=7" />
-  <script src="config.js?v=7"></script>
-  <script src="db.js?v=7"></script>
+  <link rel="stylesheet" href="style.css?v=8" />
+  <script src="config.js?v=8"></script>
+  <script src="db.js?v=8"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
@@ -204,7 +204,8 @@
     }).join("") || `<tr><td colspan="6" class="ink-muted">Aucun inscrit.</td></tr>`;
 
     // Jeux
-    $("genreList").innerHTML = [...new Set(games.map((g) => g.genre).filter(Boolean))].map((g) => `<option value="${esc(g)}">`).join("");
+    const BASE_GENRES = ["Sport", "FPS", "Battle royale", "MOBA", "Stratégie", "Combat", "Fun", "Course", "Réflexion", "Rythme", "Speedrun"];
+    $("genreList").innerHTML = [...new Set([...BASE_GENRES, ...games.map((g) => g.genre).filter(Boolean)])].map((g) => `<option value="${esc(g)}">`).join("");
     $("gamesBody").innerHTML = games.map((g, i) => `<tr data-id="${esc(g.id)}">
       <td class="whitespace-nowrap"><span class="font-mincho font-extrabold inline-block w-7 text-center">${i + 1}</span>
         <button class="btn btn-xs btn-ghost px-1" title="Monter" data-move="-1" ${i === 0 ? "disabled" : ""}><i data-lucide="chevron-up"></i></button><button class="btn btn-xs btn-ghost px-1" title="Descendre" data-move="1" ${i === games.length - 1 ? "disabled" : ""}><i data-lucide="chevron-down"></i></button></td>
