@@ -42,27 +42,30 @@
       display: grid; place-items: center; background: var(--color-primary); color: var(--color-primary-content);
       font: 800 16px "Shippori Mincho", serif; box-shadow: 0 3px 8px rgb(0 0 0 / .3); border: 2px solid var(--color-base-100); }
 
-    /* ───── Sticker « Fiche » qui se décolle ───── */
-    .sticker { position: absolute; z-index: 4; top: 8px; right: 8px; min-width: 44px; min-height: 44px;
+    /* ───── Sticker « Fiche du jeu » qui se décolle ───── */
+    @property --fold { syntax: "<length>"; inherits: false; initial-value: 14px; }
+    .sticker { position: absolute; z-index: 4; top: 6px; right: 6px; min-width: 44px; min-height: 44px;
       display: grid; place-items: center; cursor: pointer; border: 0; background: none; padding: 0; }
-    .sticker .s { --fold: 11px; position: relative; display: inline-flex; align-items: center; gap: 4px;
-      padding: 6px 12px 6px 9px; font: 700 12px Inter, sans-serif; letter-spacing: .02em; color: #3a2019;
-      background: linear-gradient(225deg, transparent var(--fold), #dda479 calc(var(--fold) + .5px));
-      border-radius: 6px; rotate: 6deg; box-shadow: 0 2px 4px rgb(0 0 0 / .25);
-      transition: rotate .2s ease, --fold .2s ease, translate .2s ease, box-shadow .2s ease; }
-    /* coin replié : on voit l'envers du sticker */
+    .sticker .s { --fold: 14px; position: relative; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px 8px 11px; font: 800 13px Inter, sans-serif; color: #3a2019;
+      /* le coin haut-droit est découpé pour laisser voir le pli */
+      background: linear-gradient(225deg, transparent calc(var(--fold) * .7), #dda479 calc(var(--fold) * .7 + .5px));
+      border-radius: 9px; rotate: 5deg;
+      /* liseré blanc façon autocollant découpé */
+      filter: drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+              drop-shadow(0 3px 4px rgb(0 0 0 / .35));
+      transition: rotate .25s ease, --fold .25s ease, translate .25s ease; }
+    /* le coin replié : on voit l'envers blanc du sticker */
     .sticker .s::after { content: ""; position: absolute; top: 0; right: 0; width: var(--fold); height: var(--fold);
-      background: linear-gradient(225deg, transparent 50%, #f6efe3 50%, #e6d7c1);
-      border-bottom-left-radius: 4px; box-shadow: -1px 1px 2px rgb(0 0 0 / .25); transition: width .2s ease, height .2s ease; }
-    .sticker:hover .s, .sticker:focus-visible .s, .gcard.demo-hover .sticker .s { --fold: 18px; rotate: 2deg; translate: -2px 2px;
-      box-shadow: 0 6px 12px rgb(0 0 0 / .3); }
+      background: linear-gradient(225deg, transparent 50%, #ffffff 50%, #e9e1d4 100%);
+      border-bottom-left-radius: 6px; box-shadow: -2px 2px 3px rgb(0 0 0 / .28); }
+    .sticker:hover .s, .sticker:focus-visible .s, .gcard.demo-hover .sticker .s { --fold: 26px; rotate: 1deg; translate: -2px 3px; }
     .sticker:focus-visible { outline: none; }
-    .sticker:focus-visible .s { outline: 3px solid var(--color-secondary); outline-offset: 2px; }
-    .sticker .s [data-lucide] { width: 13px; height: 13px; }
+    .sticker:focus-visible .s { outline: 3px solid var(--color-secondary); outline-offset: 4px; }
+    .sticker .s [data-lucide] { width: 15px; height: 15px; }
     /* au clic, le sticker s'arrache */
-    .sticker.peel .s { animation: peel .45s cubic-bezier(.5, -.3, .7, 1) forwards; }
-    @keyframes peel { 40% { rotate: -8deg; translate: -4px 4px; } 100% { rotate: -35deg; translate: 30px -40px; opacity: 0; } }
-    @property --fold { syntax: "<length>"; inherits: false; initial-value: 11px; }
+    .sticker.peel .s { animation: peel .5s cubic-bezier(.5, -.4, .7, 1) forwards; }
+    @keyframes peel { 35% { --fold: 40px; rotate: -6deg; translate: -4px 6px; } 100% { rotate: -40deg; translate: 40px -60px; opacity: 0; } }
 
     /* Fiche du jeu */
     .sheet .hero { position: relative; aspect-ratio: 16 / 7; border-radius: 12px; overflow: hidden; background: #2b1d19; }
@@ -141,7 +144,7 @@
         <div class="meta"><div><div class="n">${G.name}</div><div class="sub">${G.sub}</div></div>
           <i data-lucide="${s.rank ? "check-circle-2" : "plus-circle"}" class="${s.rank ? "text-primary" : "ink-muted"}"></i></div>
       </button>
-      <button class="sticker" aria-label="Voir la fiche de ${G.name}"><span class="s"><i data-lucide="file-text"></i>Fiche</span></button>
+      <button class="sticker" aria-label="Voir la fiche de ${G.name}"><span class="s"><i data-lucide="file-text"></i>Fiche du jeu</span></button>
     </div>
     <figcaption class="text-sm ink-muted mt-3 text-center">${s.label}</figcaption>
   </figure>`;
