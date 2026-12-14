@@ -189,10 +189,10 @@ html[lang="ar"] :is(h1, h2, h3, p, span, b, legend, button, a, li, label) { unic
 .sheet .hero.fallback .mono { position: relative; z-index: 1; font: 800 44px/1 "Shippori Mincho", serif; color: #fbf5ec; }
 
 /* Jeux hors Steam : logo seul sur dégradé */
-.gcard .art.logo-only { background: var(--fb); }
+.gcard .art.logo-only { background: radial-gradient(circle at 50% 35%, #45302a, #1c1310 75%); }
 .gcard .art.logo-only::after { background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / .16), transparent 60%); }
 .gcard .art.logo-only .logo { width: 62%; max-height: 56%; }
-.sheet .hero.logo-only { background: var(--fb); display: grid; place-items: center; }
+.sheet .hero.logo-only { background: radial-gradient(circle at 50% 35%, #45302a, #1c1310 75%); display: grid; place-items: center; }
 .sheet .hero.logo-only::after { display: none; }
 .sheet .hero.logo-only img.logo { position: static; width: 55%; max-height: 65%; }
 .logo.whiten { filter: brightness(0) invert(1) drop-shadow(0 4px 10px rgb(0 0 0 / .45)) !important; }
