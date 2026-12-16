@@ -79,6 +79,13 @@
               en: "A Mario Party-style board game packed with minigames and dirty tricks. Perfect for ruining friendships.",
               ar: "لعبة لوحية على طريقة Mario Party مليئة بالألعاب المصغّرة والمقالب. مثالية لاختبار الصداقات." } },
 
+    { match: ["minecraft jump", "minecraft parkour"], title: "Minecraft – Jump", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Minecraft_Beta_1.8.1_Gameplay_Screenshot.png/1280px-Minecraft_Beta_1.8.1_Gameplay_Screenshot.png", logo: "https://upload.wikimedia.org/wikipedia/commons/1/14/Minecraft_Logo.png", url: "https://www.minecraft.net", studio: "Mojang", price: PAID,
+      mode: { fr: "Jump 2v2 · score cumulé", en: "2v2 jump · combined score", ar: "قفز 2 ضد 2 · نقاط مجمّعة" },
+      dur: { fr: "≈ 15 min", en: "≈ 15 min", ar: "≈ 15 دقيقة" },
+      desc: { fr: "Un parcours de jump dans Minecraft : on saute de bloc en bloc sans tomber pour aller le plus loin possible. Les scores des deux coéquipiers s'additionnent.",
+              en: "A Minecraft jump course: leap from block to block without falling to get as far as possible. Both teammates' scores are added up.",
+              ar: "مسار قفز في Minecraft: اقفز من مكعّب إلى آخر دون أن تسقط لتصل إلى أبعد نقطة ممكنة. تُجمع نتائج الزميلين." } },
+
     { match: ["minecraft"], title: "Minecraft", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Minecraft_Beta_1.8.1_Gameplay_Screenshot.png/1280px-Minecraft_Beta_1.8.1_Gameplay_Screenshot.png", logo: "https://upload.wikimedia.org/wikipedia/commons/1/14/Minecraft_Logo.png", url: "https://www.minecraft.net", studio: "Mojang", price: PAID,
       mode: { fr: "2v2", en: "2v2", ar: "2 ضد 2" },
       dur: { fr: "Variable", en: "Varies", ar: "متغيّرة" },
@@ -195,7 +202,8 @@
               ar: "أكثر مطبخ جماعي فوضوية في الألعاب: قطّع واطبخ وقدّم… وتصايح مع زميلك. يفوز الثنائي الذي يقدّم أكثر الأطباق." } },
   ];
 
-  const clean = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const clean = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim();
   window.FICHES = {
     find(name) {
       const n = clean(name);
