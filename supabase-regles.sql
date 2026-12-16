@@ -8,5 +8,5 @@ alter table public.games add column if not exists rules jsonb not null default '
 
 -- Brawl Stars, ajouté en dernier jeu de la liste
 insert into public.games (name, genre, sort)
-select 'Brawl Stars (Duo)', 'Battle royale', coalesce(max(sort), 0) + 1 from public.games
+select 'Brawl Stars (Duo)', 'Battle royale', m.s from (select coalesce(max(sort), 0) + 1 as s from public.games) m
 where not exists (select 1 from public.games where lower(name) like 'brawl stars%');
