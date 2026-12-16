@@ -7,9 +7,9 @@
 
 [data-theme="wada"] {
   color-scheme: light;
-  --color-base-100: #f6efe3;
-  --color-base-200: #ede3d2;
-  --color-base-300: #ddcfb8;
+  --color-base-100: #f3eadb;
+  --color-base-200: #e9dcc6;
+  --color-base-300: #cdb894;
   --color-base-content: #2b1d19;
   --color-primary: #862d25;          /* Pale Burnt Lake */
   --color-primary-content: #fbf5ec;
@@ -46,8 +46,9 @@ body { font-family: Inter, system-ui, sans-serif; background: var(--color-base-1
 .wada-bar span:nth-child(2) { background: #dda479; }
 .wada-bar span:nth-child(3) { background: #116742; }
 
-.paper { background: var(--color-base-100); border: 1px solid var(--color-base-300); border-radius: var(--radius-box); }
-.ink-muted { color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+.paper { background: #fffbf4; border: 1px solid var(--color-base-300); border-radius: var(--radius-box);
+  box-shadow: 0 1px 2px rgb(43 29 25 / .06), 0 8px 24px -16px rgb(43 29 25 / .25); }
+.ink-muted { color: #6b574d; }
 
 /* Cartes de jeux */
 .game-card { position: relative; text-align: start; width: 100%; cursor: pointer;
@@ -205,3 +206,26 @@ html[lang="ar"] :is(h1, h2, h3, p, span, b, legend, button, a, li, label) { unic
 .sheet .rules-list { margin: .35rem 0; padding-inline-start: 1.2rem; list-style: disc; }
 .sheet .rules-list li { margin: .2rem 0; }
 .sheet .rules-list li::marker { color: var(--color-secondary); }
+
+/* ═════ Mise en page fluide (petits et grands écrans) ═════ */
+.wrap { box-sizing: border-box; width: 100%; max-width: 2000px; margin-inline: auto; padding-inline: clamp(16px, 3.2vw, 56px); }
+.wrap *, .wrap *::before, .wrap *::after { box-sizing: border-box; }
+.hero-title { font-size: clamp(36px, 4.6vw, 84px); line-height: 1.05; }
+.layout { display: grid; gap: clamp(16px, 2vw, 32px); align-items: start; }
+@media (min-width: 1024px) { .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 22vw, 420px); } }
+.layout > aside.paper { background: #fffbf4; }
+.games-grid { display: grid; gap: clamp(14px, 1.4vw, 24px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.cards-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+
+/* Contraste renforcé des composants DaisyUI */
+[data-theme="wada"] .input, [data-theme="wada"] .textarea { background: #fffdf9; border-color: #bfa883; }
+[data-theme="wada"] .input:focus-within, [data-theme="wada"] .textarea:focus { border-color: var(--color-secondary); outline: 2px solid color-mix(in srgb, var(--color-secondary) 25%, transparent); outline-offset: 1px; }
+[data-theme="wada"] .input input::placeholder { color: #8a7568; }
+[data-theme="wada"] .fieldset-legend { color: var(--color-base-content); font-weight: 600; }
+[data-theme="wada"] .tab { color: #6b574d; }
+[data-theme="wada"] .tab.tab-active { color: var(--color-base-content); }
+[data-theme="wada"] .label { color: #6b574d; }
+[data-theme="wada"] .progress { background: #e2d3ba; }
+.gcard { background: #fffdf9; border-color: #d4c2a2; }
+.gcard .meta .sub { color: #6b574d; }
+.pick-row { background: #fffdf9; border-color: #d4c2a2; }

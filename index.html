@@ -9,16 +9,16 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=14" />
-  <script src="config.js?v=14"></script>
-  <script src="i18n.js?v=14"></script>
-  <script src="fiches.js?v=16"></script>
-  <script src="db.js?v=14"></script>
+  <link rel="stylesheet" href="style.css?v=17" />
+  <script src="config.js?v=17"></script>
+  <script src="i18n.js?v=17"></script>
+  <script src="fiches.js?v=17"></script>
+  <script src="db.js?v=17"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
 <header class="bg-neutral text-neutral-content">
-  <div class="max-w-6xl mx-auto px-5 pt-6 pb-8">
+  <div class="wrap pt-6 pb-8">
     <div class="flex justify-end mb-4">
       <div class="lang-switch" id="langSwitch">
         <i data-lucide="languages"></i>
@@ -30,13 +30,13 @@
     <div class="flex items-center gap-2 text-sm uppercase tracking-[.2em] opacity-80 mb-3">
       <i data-lucide="monitor"></i> <span data-i18n="tag"></span>
     </div>
-    <h1 id="title" class="text-4xl md:text-6xl font-extrabold leading-tight"></h1>
+    <h1 id="title" class="hero-title font-extrabold"></h1>
     <p id="subtitle" class="mt-3 text-lg opacity-80 max-w-2xl"></p>
     <div class="wada-bar mt-6 max-w-xs"><span></span><span></span><span></span></div>
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-5 pb-16">
+<main class="wrap pb-16">
   <div id="demoBanner" role="alert" class="alert alert-warning alert-soft mt-6 hidden">
     <i data-lucide="flask-conical"></i><span data-i18n="demo"></span>
   </div>
@@ -65,7 +65,7 @@
       <i data-lucide="info"></i><span data-i18n="already"></span>
     </div>
 
-    <form id="regForm" class="grid lg:grid-cols-[1fr_340px] gap-6 items-start hidden" autocomplete="off">
+    <form id="regForm" class="layout hidden" autocomplete="off">
       <div class="paper p-6">
         <h2 class="text-2xl font-extrabold flex items-center gap-3 mb-2">
           <span class="badge badge-primary badge-lg font-sans">1</span> <span data-i18n="step1"></span></h2>
@@ -102,7 +102,7 @@
           <label class="input input-sm w-full sm:w-60"><i data-lucide="search"></i><input type="search" id="search" data-i18n-ph="search" /></label>
           <div id="genres" class="flex flex-wrap gap-1"></div>
         </div>
-        <div id="games" class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2"><span class="loading loading-dots loading-md"></span></div>
+        <div id="games" class="games-grid pt-2"><span class="loading loading-dots loading-md"></span></div>
       </div>
 
       <aside class="paper p-5 bg-base-200 lg:sticky lg:top-4">
@@ -431,7 +431,7 @@
     const g = DB.groupTeams(players, teams);
     let html = "";
     if (g.teams.length) {
-      html += `<h2 class="text-2xl font-extrabold mb-3">${t("teams_title")}</h2><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">`;
+      html += `<h2 class="text-2xl font-extrabold mb-3">${t("teams_title")}</h2><div class="cards-grid mb-8">`;
       html += g.teams.map((tm) => {
         const full = tm.members.length >= DB.TEAM_MAX;
         return `<div class="paper p-5">
