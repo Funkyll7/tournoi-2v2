@@ -335,17 +335,6 @@ add("lower(name) like 'overcooked%'",
 - نتيجة الفريق = مجموع النقاط في المستويات الثلاثة.
 - عند التعادل: مستوى إضافي.""")
 
-add("lower(name) like 'brawl stars%'",
-"""- 3 parties en mode Survivant en duo.
-- Points selon le classement : 1er = 10 pts, 2e = 7, 3e = 5, 4e = 3, 5e = 1.
-- Score de l'équipe = total des 3 parties.""",
-"""- 3 games of Duo Showdown.
-- Points by placement: 1st = 10 pts, 2nd = 7, 3rd = 5, 4th = 3, 5th = 1.
-- Team score = total over the 3 games.""",
-"""- 3 مباريات بنمط المواجهة الثنائية (Duo Showdown).
-- النقاط حسب الترتيب: الأول = 10، الثاني = 7، الثالث = 5، الرابع = 3، الخامس = 1.
-- نتيجة الفريق = مجموع المباريات الثلاث.""")
-
 if __name__ == "__main__":
     import json
     out = ["-- ═══════════════════════════════════════════════════════════════",
@@ -356,7 +345,9 @@ if __name__ == "__main__":
            "-- Minecraft – Jump (2v2), ajouté en dernier s'il n'existe pas encore",
            "insert into public.games (name, genre, sort)",
            "select 'Minecraft – Jump (2v2)', 'Fun', m.s from (select coalesce(max(sort), 0) + 1 as s from public.games) m",
-           "where not exists (select 1 from public.games where lower(name) like 'minecraft%' and (lower(name) like '%jump%' or lower(name) like '%parkour%'));", ""]
+           "where not exists (select 1 from public.games where lower(name) like 'minecraft%' and (lower(name) like '%jump%' or lower(name) like '%parkour%'));", "",
+           "-- Brawl Stars retiré (nombre de jeux pair) ; ses votes éventuels sont supprimés avec lui",
+           "delete from public.games where lower(name) like 'brawl stars%';", ""]
     for cond, rules in R:
         out.append(f"update public.games set rules = $r${json.dumps(rules, ensure_ascii=False)}$r$::jsonb")
         out.append(f"  where ({cond}) and (rules is null or rules = '{{}}'::jsonb);")

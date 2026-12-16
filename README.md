@@ -61,7 +61,8 @@ La clé *anon* est faite pour être publique : la sécurité repose sur les règ
 | `style.css` | Thème « Wada 217 » pour DaisyUI |
 | `fiches.js` | Fiches des jeux (images Steam, description, mode, durée, prix, studio) en FR / EN / AR |
 | `i18n.js` | Traductions FR / EN / AR du site public |
-| `supabase-regles.sql` | Mise à jour : règles de l'événement par jeu + Brawl Stars |
+| `supabase-regles-jeux.sql` | Règles par défaut des jeux (FR / EN / AR) |
+| `supabase-regles.sql` | Mise à jour : règles de l'événement par jeu |
 | `supabase-teams.sql` | Mise à jour : équipes de 2 joueurs maximum |
 | `supabase-discord.sql` | Mise à jour : connexion Discord, 1 compte = 1 vote |
 | `supabase.sql` | Tables, sécurité, fonction d'inscription, 35 jeux PC de départ |

@@ -9,6 +9,9 @@ insert into public.games (name, genre, sort)
 select 'Minecraft – Jump (2v2)', 'Fun', m.s from (select coalesce(max(sort), 0) + 1 as s from public.games) m
 where not exists (select 1 from public.games where lower(name) like 'minecraft%' and (lower(name) like '%jump%' or lower(name) like '%parkour%'));
 
+-- Brawl Stars retiré (nombre de jeux pair) ; ses votes éventuels sont supprimés avec lui
+delete from public.games where lower(name) like 'brawl stars%';
+
 update public.games set rules = $r${"fr": "- Format : 2 manches gagnantes, en partie privée 2v2.\n- Manche de 5 minutes ; en cas d'égalité, prolongation en but en or.\n- 1re manche sur DFH Stadium, puis l'équipe perdante choisit l'arène suivante.\n- Mutateurs désactivés.", "en": "- Format: best of 3, private 2v2 match.\n- 5-minute games; if tied, golden-goal overtime.\n- Game 1 on DFH Stadium, then the losing team picks the next arena.\n- Mutators off.", "ar": "- النظام: الفوز بمباراتين من ثلاث، في مباراة خاصة 2 ضد 2.\n- مدة المباراة 5 دقائق؛ عند التعادل وقت إضافي بالهدف الذهبي.\n- المباراة الأولى على ملعب DFH Stadium، ثم يختار الفريق الخاسر الملعب التالي.\n- بدون تعديلات (Mutators)."}$r$::jsonb
   where (lower(name) like 'rocket league%') and (rules is null or rules = '{}'::jsonb);
 update public.games set rules = $r${"fr": "- Format : 1 carte en mode Wingman, première équipe à 9 manches.\n- Carte tirée au sort parmi les cartes Wingman officielles.\n- Côtés au pile ou face ; changement de côté à la mi-temps.\n- En cas d'égalité 8-8 : une manche décisive.", "en": "- Format: one Wingman map, first team to 9 rounds.\n- Map drawn at random from the official Wingman pool.\n- Sides decided by coin toss; teams swap at half-time.\n- If tied 8-8: one deciding round.", "ar": "- النظام: خريطة واحدة بنمط Wingman، أول فريق يصل إلى 9 جولات.\n- تُختار الخريطة عشوائيًا من خرائط Wingman الرسمية.\n- يُحدَّد الجانب بالقرعة، ويتبادل الفريقان الجانبين في منتصف المباراة.\n- عند التعادل 8-8: جولة فاصلة واحدة."}$r$::jsonb
@@ -61,8 +64,6 @@ update public.games set rules = $r${"fr": "- Partie personnalisée 2v2, mode Bom
   where (lower(name) like 'rainbow six%' or lower(name) like 'rainbow 6%' or lower(name) like 'r6%') and (rules is null or rules = '{}'::jsonb);
 update public.games set rules = $r${"fr": "- Mode Versus, 3 niveaux choisis par l'organisateur.\n- Score de l'équipe = total des points sur les 3 niveaux.\n- Égalité : un niveau supplémentaire.", "en": "- Versus mode, 3 levels chosen by the organizer.\n- Team score = total points over the 3 levels.\n- Tie: one extra level.", "ar": "- نمط المواجهة (Versus)، 3 مستويات يختارها المنظّم.\n- نتيجة الفريق = مجموع النقاط في المستويات الثلاثة.\n- عند التعادل: مستوى إضافي."}$r$::jsonb
   where (lower(name) like 'overcooked%') and (rules is null or rules = '{}'::jsonb);
-update public.games set rules = $r${"fr": "- 3 parties en mode Survivant en duo.\n- Points selon le classement : 1er = 10 pts, 2e = 7, 3e = 5, 4e = 3, 5e = 1.\n- Score de l'équipe = total des 3 parties.", "en": "- 3 games of Duo Showdown.\n- Points by placement: 1st = 10 pts, 2nd = 7, 3rd = 5, 4th = 3, 5th = 1.\n- Team score = total over the 3 games.", "ar": "- 3 مباريات بنمط المواجهة الثنائية (Duo Showdown).\n- النقاط حسب الترتيب: الأول = 10، الثاني = 7، الثالث = 5، الرابع = 3، الخامس = 1.\n- نتيجة الفريق = مجموع المباريات الثلاث."}$r$::jsonb
-  where (lower(name) like 'brawl stars%') and (rules is null or rules = '{}'::jsonb);
 
 -- Vérification : liste des jeux et présence des règles
 select sort, name, (rules <> '{}'::jsonb) as regles from public.games order by sort;
