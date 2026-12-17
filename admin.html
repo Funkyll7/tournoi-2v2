@@ -9,9 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=17" />
-  <script src="config.js?v=17"></script>
-  <script src="db.js?v=17"></script>
+  <link rel="stylesheet" href="style.css?v=19" />
+  <script src="config.js?v=19"></script>
+  <script src="db.js?v=19"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
@@ -55,7 +55,7 @@
   </div>
 
   <main class="wrap pb-16">
-    <div class="stats stats-vertical sm:stats-horizontal w-full paper mt-6" id="stats"></div>
+    <div class="stats stats-vertical lg:stats-horizontal w-full paper mt-6" id="stats"></div>
 
     <div role="tablist" class="tabs tabs-border mt-6 mb-5">
       <a role="tab" class="tab tab-active gap-2" data-tab="ranking"><i data-lucide="bar-chart-3"></i> Classement des jeux</a>
@@ -64,7 +64,7 @@
     </div>
 
     <section id="tab-ranking" class="paper p-6">
-      <p class="text-sm ink-muted mb-3">1er choix = 10 pts … 10e choix = 1 pt. Les 10 premiers (en vert) forment la sélection.</p>
+      <p class="text-sm ink-muted mb-3">Jeux classés par nombre de votes (combien de joueurs les ont mis dans leur top 10). Les 10 premiers (en vert) forment la sélection.</p>
       <div id="ranking"></div>
     </section>
 
@@ -79,7 +79,7 @@
           <button class="btn btn-sm btn-secondary btn-outline" id="csvBtn"><i data-lucide="download"></i> Exporter en CSV</button>
         </div>
         <div class="overflow-x-auto"><table class="table table-zebra">
-          <thead><tr><th>Pseudo</th><th>Équipe</th><th>Discord</th><th>Inscrit le</th><th>Top 10</th><th></th></tr></thead>
+          <thead><tr><th>Pseudo</th><th>Équipe</th><th>Format</th><th>Discord</th><th>Inscrit le</th><th>Top 10</th><th></th></tr></thead>
           <tbody id="playersBody"></tbody>
         </table></div>
       </div>
@@ -186,9 +186,10 @@
   }
 
   function computeRanking() {
-    const m = Object.fromEntries(games.map((g) => [g.id, { game: g, points: 0, votes: 0, firsts: 0 }]));
-    for (const v of votes) { const r = m[v.game_id]; if (!r) continue; r.points += 11 - v.rank; r.votes++; if (v.rank === 1) r.firsts++; }
-    return Object.values(m).sort((a, b) => b.points - a.points || b.votes - a.votes || a.game.name.localeCompare(b.game.name));
+    // Seul le nombre de votes compte ; l'ordre choisi par chaque joueur reste enregistré dans la base.
+    const m = Object.fromEntries(games.map((g) => [g.id, { game: g, votes: 0 }]));
+    for (const v of votes) { const r = m[v.game_id]; if (r) r.votes++; }
+    return Object.values(m).sort((a, b) => b.votes - a.votes || a.game.name.localeCompare(b.game.name));
   }
 
   function render() {
@@ -197,17 +198,18 @@
     const stat = (icon, val, label) => `<div class="stat"><div class="stat-figure text-primary"><i data-lucide="${icon}" style="width:28px;height:28px"></i></div>
       <div class="stat-title">${label}</div><div class="stat-value font-mincho">${val}</div></div>`;
     $("stats").innerHTML = stat("user", players.length, "Joueurs inscrits") + stat("users", grp.teams.filter((t) => t.members.length >= DB.TEAM_MAX).length, "Équipes complètes")
-      + stat("hourglass", grp.teams.filter((t) => t.members.length < DB.TEAM_MAX).length + " · " + grp.solo.length, "Équipes à 1 · joueurs seuls") + stat("gamepad-2", games.filter((g) => g.active).length, "Jeux proposés");
+      + stat("hourglass", grp.teams.filter((t) => t.members.length < DB.TEAM_MAX).length + " · " + grp.solo.length, "Équipes à 1 · joueurs seuls") + stat("gamepad-2", games.filter((g) => g.active).length, "Jeux proposés")
+      + stat("vote", players.filter((p) => p.format_vote === "choice").length + " · " + players.filter((p) => p.format_vote === "random").length, "Votes : au choix · aléatoires");
 
     // Classement
-    const max = Math.max(1, ...rk.map((r) => r.points));
-    $("ranking").innerHTML = votes.length ? rk.map((r, i) => `<div class="rank-row ${i < 10 && r.points ? "top" : ""} grid grid-cols-[2.2rem_1fr_6rem] gap-3 items-center py-2.5 border-b border-base-300">
-        <span class="font-mincho text-xl font-extrabold ${i < 10 && r.points ? "text-secondary" : "ink-muted"}">${i + 1}</span>
+    const max = Math.max(1, ...rk.map((r) => r.votes));
+    $("ranking").innerHTML = votes.length ? rk.map((r, i) => `<div class="rank-row ${i < 10 && r.votes ? "top" : ""} grid grid-cols-[2.2rem_1fr_6rem] gap-3 items-center py-2.5 border-b border-base-300">
+        <span class="font-mincho text-xl font-extrabold ${i < 10 && r.votes ? "text-secondary" : "ink-muted"}">${i + 1}</span>
         <div><div class="font-semibold">${esc(r.game.name)} <span class="badge badge-ghost badge-xs align-middle">${esc(r.game.genre || "")}</span>
           ${r.game.active ? "" : `<span class="badge badge-warning badge-xs align-middle">désactivé</span>`}</div>
-          <div class="rank-bar mt-1.5"><div style="width:${(r.points / max) * 100}%"></div></div></div>
-        <div class="text-right"><div class="font-mincho text-lg font-extrabold">${r.points} pts</div>
-          <div class="text-xs ink-muted">${r.votes} vote${r.votes > 1 ? "s" : ""} · ${r.firsts}× n°1</div></div></div>`).join("")
+          <div class="rank-bar mt-1.5"><div style="width:${(r.votes / max) * 100}%"></div></div></div>
+        <div class="text-right"><div class="font-mincho text-lg font-extrabold">${r.votes}</div>
+          <div class="text-xs ink-muted">vote${r.votes > 1 ? "s" : ""}</div></div></div>`).join("")
       : `<p class="ink-muted">Aucun vote pour l'instant.</p>`;
 
     // Équipes
@@ -223,11 +225,11 @@
     const gName = Object.fromEntries(games.map((g) => [g.id, g.name]));
     $("playersBody").innerHTML = players.map((p) => {
       const top = votes.filter((v) => v.player_id === p.id).sort((a, b) => a.rank - b.rank);
-      return `<tr><td class="font-semibold">${esc(p.pseudo)}</td><td>${esc(teamName(p.team_id) || "—")}</td><td>${esc(p.discord_name || p.contact || "—")}</td>
+      return `<tr><td class="font-semibold">${esc(p.pseudo)}</td><td>${esc(teamName(p.team_id) || "—")}</td><td>${p.format_vote === "choice" ? "Au choix" : p.format_vote === "random" ? "Aléatoire" : "—"}</td><td>${esc(p.discord_name || p.contact || "—")}</td>
         <td class="ink-muted whitespace-nowrap">${new Date(p.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</td>
         <td><details><summary class="link link-secondary cursor-pointer">Voir</summary><ol class="list-decimal pl-5 mt-1 text-sm">${top.map((v) => `<li>${esc(gName[v.game_id] || "Jeu supprimé")}</li>`).join("")}</ol></details></td>
         <td><button class="btn btn-xs btn-error btn-outline" data-del-player="${esc(p.id)}"><i data-lucide="trash-2"></i></button></td></tr>`;
-    }).join("") || `<tr><td colspan="6" class="ink-muted">Aucun inscrit.</td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="ink-muted">Aucun inscrit.</td></tr>`;
 
     // Jeux
     const BASE_GENRES = ["Sport", "FPS", "Battle royale", "MOBA", "Stratégie", "Combat", "Fun", "Course", "Réflexion", "Rythme", "Speedrun"];
@@ -311,10 +313,10 @@
   $("csvBtn").addEventListener("click", () => {
     const gName = Object.fromEntries(games.map((g) => [g.id, g.name]));
     const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
-    const rows = [["Pseudo", "Équipe", "Discord", "Inscrit le", ...Array.from({ length: 10 }, (_, i) => "Choix " + (i + 1))]];
+    const rows = [["Pseudo", "Équipe", "Format", "Discord", "Inscrit le", ...Array.from({ length: 10 }, (_, i) => "Choix " + (i + 1))]];
     for (const p of players) {
       const top = votes.filter((v) => v.player_id === p.id).sort((a, b) => a.rank - b.rank).map((v) => gName[v.game_id] || "");
-      rows.push([p.pseudo, teamName(p.team_id) || "", p.discord_name || p.contact, p.created_at, ...top]);
+      rows.push([p.pseudo, teamName(p.team_id) || "", p.format_vote === "choice" ? "Au choix" : p.format_vote === "random" ? "Aléatoire" : "", p.discord_name || p.contact, p.created_at, ...top]);
     }
     const blob = new Blob(["﻿" + rows.map((r) => r.map(q).join(";")).join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "inscrits-tournoi.csv"; a.click();

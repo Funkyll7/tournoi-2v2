@@ -229,3 +229,22 @@ html[lang="ar"] :is(h1, h2, h3, p, span, b, legend, button, a, li, label) { unic
 .gcard { background: #fffdf9; border-color: #d4c2a2; }
 .gcard .meta .sub { color: #6b574d; }
 .pick-row { background: #fffdf9; border-color: #d4c2a2; }
+
+/* ═════ Déroulement du tournoi ═════ */
+.info-grid { display: grid; gap: clamp(14px, 1.4vw, 24px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.info-list { margin: .75rem 0 0; padding-inline-start: 1.2rem; list-style: disc; }
+.info-list li { margin: .4rem 0; line-height: 1.5; }
+.info-list li::marker { color: var(--color-primary); }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.flow-col { display: grid; gap: .5rem; }
+.flow-step { display: grid; padding: .6rem .9rem; border-radius: 10px; background: var(--color-base-200); border: 1px solid var(--color-base-300); min-width: 200px; }
+.flow-step b { font-family: "Shippori Mincho", serif; font-size: 1.05rem; }
+html[lang="ar"] .flow-step b { font-family: "Amiri", serif; }
+.flow-step span { font-size: .85rem; color: #6b574d; }
+.flow-step.ok { background: color-mix(in srgb, var(--color-secondary) 12%, #fffdf9); border-color: color-mix(in srgb, var(--color-secondary) 45%, transparent); }
+.flow-step.warn { background: color-mix(in srgb, var(--color-accent) 22%, #fffdf9); border-color: color-mix(in srgb, var(--color-accent) 70%, transparent); }
+.flow-arrow { color: var(--color-primary); width: 24px !important; height: 24px !important; }
+.vote-row { display: grid; grid-template-columns: minmax(120px, max-content) 1fr auto; align-items: center; gap: .75rem; margin: .5rem 0; }
+.vote-bar { height: 12px; border-radius: 99px; background: #e2d3ba; overflow: hidden; }
+.vote-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--color-primary), var(--color-accent)); }
+@media (max-width: 520px) { .vote-row { grid-template-columns: 1fr auto; } .vote-row .vote-bar { grid-column: 1 / -1; } }
