@@ -9,11 +9,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=17" />
-  <script src="config.js?v=17"></script>
-  <script src="i18n.js?v=17"></script>
-  <script src="fiches.js?v=17"></script>
-  <script src="db.js?v=17"></script>
+  <link rel="stylesheet" href="style.css?v=20" />
+  <script src="config.js?v=20"></script>
+  <script src="i18n.js?v=20"></script>
+  <script src="fiches.js?v=20"></script>
+  <script src="db.js?v=20"></script>
 </head>
 <body class="min-h-screen text-base-content">
 
@@ -43,6 +43,7 @@
 
   <div role="tablist" class="tabs tabs-border mt-6 mb-6">
     <a role="tab" class="tab tab-active gap-2" data-tab="register"><i data-lucide="user-plus"></i> <span data-i18n="tab_register"></span></a>
+    <a role="tab" class="tab gap-2" data-tab="info"><i data-lucide="swords"></i> <span data-i18n="tab_info"></span></a>
     <a role="tab" class="tab gap-2" data-tab="list"><i data-lucide="users"></i> <span data-i18n="tab_list"></span> <span class="badge badge-sm badge-accent" id="countBadge">0</span></a>
   </div>
 
@@ -96,7 +97,12 @@
         </div>
 
         <h2 class="text-2xl font-extrabold flex items-center gap-3 mt-8 mb-1">
-          <span class="badge badge-primary badge-lg font-sans">3</span> <span data-i18n="step3"></span></h2>
+          <span class="badge badge-primary badge-lg font-sans">3</span> <span data-i18n="step_format"></span></h2>
+        <p class="ink-muted text-sm mb-3"><span data-i18n="step_format_hint"></span> <a href="#" class="link link-secondary" id="seeInfo" data-i18n="see_details"></a></p>
+        <div id="formatPick" class="grid sm:grid-cols-2 gap-2" role="radiogroup"></div>
+
+        <h2 class="text-2xl font-extrabold flex items-center gap-3 mt-8 mb-1">
+          <span class="badge badge-primary badge-lg font-sans">4</span> <span data-i18n="step3"></span></h2>
         <p class="ink-muted text-sm mb-4" data-i18n="step3_hint"></p>
         <div class="flex flex-wrap gap-2 items-center mb-4">
           <label class="input input-sm w-full sm:w-60"><i data-lucide="search"></i><input type="search" id="search" data-i18n-ph="search" /></label>
@@ -124,6 +130,9 @@
     </div>
   </section>
 
+  <!-- DÉROULEMENT DU TOURNOI -->
+  <section id="tab-info" class="hidden"><div id="infoBox"></div></section>
+
   <!-- INSCRITS -->
   <section id="tab-list" class="hidden">
     <div id="teamsList"></div>
@@ -147,7 +156,7 @@
   const icons = () => window.lucide && lucide.createIcons();
   let games = [], picks = [], filter = "", registered = false;
   let teams = [], players = [], user = null, mine = null;
-  let teamMode = "create", teamId = null, lastSuccess = null;
+  let teamMode = "create", teamId = null, lastSuccess = null, formatVote = null;
 
   if (DB.DEMO) $("demoBanner").classList.remove("hidden");
 
@@ -170,9 +179,8 @@
   // ───────── Onglets ─────────
   document.querySelectorAll("[data-tab]").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("tab-active", x === tab));
-    $("tab-register").classList.toggle("hidden", tab.dataset.tab !== "register");
-    $("tab-list").classList.toggle("hidden", tab.dataset.tab !== "list");
-    if (tab.dataset.tab === "list") loadPlayers();
+    ["register", "info", "list"].forEach((k) => $("tab-" + k).classList.toggle("hidden", tab.dataset.tab !== k));
+    if (tab.dataset.tab === "list" || tab.dataset.tab === "info") loadPlayers();
   }));
 
   // ───────── Équipes ─────────
@@ -208,6 +216,51 @@
     const b = e.target.closest("[data-team]"); if (!b) return;
     teamId = b.dataset.team; renderTeamPicker();
   });
+
+  // ───────── Format du tournoi (vote) ─────────
+  const FORMATS = ["choice", "random"];
+  function voteCounts() {
+    const c = { choice: 0, random: 0 };
+    players.forEach((p) => { if (c[p.format_vote] !== undefined) c[p.format_vote]++; });
+    return c;
+  }
+  function renderFormatPick() {
+    $("formatPick").innerHTML = FORMATS.map((f) => `<button type="button" role="radio" aria-checked="${formatVote === f}" class="team-option${formatVote === f ? " picked" : ""}" data-format="${f}">
+      <span class="font-semibold flex items-center gap-2"><i data-lucide="${f === "choice" ? "user-check" : "shuffle"}"></i> ${t("fmt_" + f)}</span>
+      <span class="text-sm ink-muted block mt-1">${t("fmt_" + f + "_short")}</span></button>`).join("");
+  }
+  $("formatPick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-format]"); if (!b) return;
+    formatVote = b.dataset.format; renderFormatPick(); icons();
+  });
+  $("seeInfo").addEventListener("click", (e) => { e.preventDefault(); document.querySelector('[data-tab="info"]').click(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  function renderInfo() {
+    const c = voteCounts(), total = c.choice + c.random;
+    const li = (keys) => `<ul class="info-list">${keys.map((k) => `<li>${t(k)}</li>`).join("")}</ul>`;
+    const bar = (f) => { const pct = total ? Math.round((c[f] / total) * 100) : 0;
+      return `<div class="vote-row"><span class="font-semibold">${t("fmt_" + f)}</span><span class="vote-bar"><span style="width:${pct}%"></span></span><span class="ink-muted text-sm whitespace-nowrap">${t("votes_n", { n: c[f] })}</span></div>`; };
+    $("infoBox").innerHTML = `
+      <div class="paper p-6 mb-6">
+        <h2 class="text-3xl font-extrabold">${t("info_title")}</h2>
+        <p class="ink-muted mt-2 max-w-3xl">${t("info_intro")}</p>
+        <div class="flow mt-5">
+          <div class="flow-step"><b>${t("flow_pools")}</b><span>${t("flow_pools_sub")}</span></div>
+          <i data-lucide="arrow-right" class="flow-arrow"></i>
+          <div class="flow-col">
+            <div class="flow-step ok"><b>${t("flow_playoffs")}</b><span>${t("flow_playoffs_sub")}</span></div>
+            <div class="flow-step warn"><b>${t("flow_repechage")}</b><span>${t("flow_repechage_sub")}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid mb-6">
+        <div class="paper p-6"><h3 class="text-xl font-extrabold flex items-center gap-2"><i data-lucide="user-check"></i> ${t("fmt_choice")}</h3>${li(["c1", "c2", "c3", "c4", "c5"])}</div>
+        <div class="paper p-6"><h3 class="text-xl font-extrabold flex items-center gap-2"><i data-lucide="shuffle"></i> ${t("fmt_random")}</h3>${li(["r1", "r2"])}</div>
+        <div class="paper p-6"><h3 class="text-xl font-extrabold flex items-center gap-2"><i data-lucide="swords"></i> ${t("match_title")}</h3>${li(["m1", "m2", "m3", "m4"])}</div>
+      </div>
+      <div class="paper p-6"><h3 class="text-xl font-extrabold mb-3">${t("votes_title")}</h3>${bar("choice")}${bar("random")}</div>`;
+    icons();
+  }
 
   // ───────── Jeux ─────────
   function renderGenres() {
@@ -361,7 +414,7 @@
   const errBox = (msg) => `<div role="alert" class="alert alert-error alert-soft text-sm"><i data-lucide="circle-alert"></i><span>${esc(msg)}</span></div>`;
   $("regForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const r = { pseudo: $("pseudo").value.trim(), teamMode, teamName: $("teamName").value.trim(), teamId, gameIds: picks.slice() };
+    const r = { pseudo: $("pseudo").value.trim(), teamMode, teamName: $("teamName").value.trim(), teamId, format: formatVote, gameIds: picks.slice() };
     $("formMsg").innerHTML = ""; $("submitBtn").disabled = true;
     try {
       await DB.register(r);
@@ -384,7 +437,8 @@
     if (!lastSuccess) return;
     const team = teams.find((tm) => tm.id === myTeamId());
     $("successText").textContent = t(lastSuccess.wasUpdate ? "success_update" : "success_new", { pseudo: lastSuccess.pseudo })
-      + (team ? t("in_team", { team: team.name }) : t("no_team"));
+      + (team ? t("in_team", { team: team.name }) : t("no_team"))
+      + (formatVote ? t("your_vote", { format: t("fmt_" + formatVote) }) : "");
     const byId = Object.fromEntries(games.map((g) => [g.id, g]));
     $("successList").innerHTML = picks.map((id, i) => `<li class="pick-row"><span class="n">${i + 1}</span><span class="t" dir="auto">${esc(byId[id] ? gTitle(byId[id]) : "")}</span></li>`).join("");
   }
@@ -414,6 +468,7 @@
       const active = new Set(games.map((g) => g.id));
       picks = mine.gameIds.filter((id) => active.has(id));
       if (myTeamId()) { teamMode = "join"; teamId = myTeamId(); } else teamMode = "none";
+      formatVote = mine.player.format_vote || null;
       $("alreadyMsg").classList.remove("hidden");
     } else {
       $("pseudo").value = user.name || "";
@@ -452,13 +507,13 @@
     $("teamsList").innerHTML = html; icons();
   }
   async function loadPlayers() {
-    try { await refreshData(); renderList(); }
+    try { await refreshData(); renderList(); renderInfo(); }
     catch (err) { $("teamsList").innerHTML = errBox(t("load_players_err") + I18N.err(err)); icons(); }
   }
 
   function renderAll() {
     if (!games.length) return;
-    renderGenres(); renderGames(); renderPicks(); renderTeamPicker(); renderList(); renderSuccess();
+    renderGenres(); renderGames(); renderPicks(); renderTeamPicker(); renderFormatPick(); renderList(); renderInfo(); renderSuccess();
     if ($("sheet").open) renderSheet();
     icons();
   }

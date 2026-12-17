@@ -66,6 +66,7 @@
       if (r.teamName.trim().length > 40) fail("E_TEAM_NAME_LONG");
     }
     if (r.teamMode === "join" && !r.teamId) fail("E_TEAM_NOT_FOUND");
+    if (!["choice", "random"].includes(r.format)) fail("E_FORMAT_REQUIRED");
     if (!Array.isArray(r.gameIds) || r.gameIds.length !== 10) fail("E_GAMES_10");
     if (new Set(r.gameIds).size !== 10) fail("E_GAMES_DISTINCT");
   }
@@ -126,7 +127,7 @@
       }
       let p = players.find((x) => x.user_id === u.id);
       if (!p) { p = { id: uid(), user_id: u.id, created_at: new Date().toISOString() }; players.push(p); }
-      Object.assign(p, { pseudo: r.pseudo.trim(), team_id: teamId, discord_name: u.name });
+      Object.assign(p, { pseudo: r.pseudo.trim(), team_id: teamId, discord_name: u.name, format_vote: r.format });
       LS.set("t_teams", teams); LS.set("t_players", players); demoCleanTeams();
       const votes = LS.get("t_votes", []).filter((v) => v.player_id !== p.id);
       r.gameIds.forEach((gid, i) => votes.push({ player_id: p.id, game_id: gid, rank: i + 1 }));
@@ -134,8 +135,8 @@
     },
     async getPublicPlayers() {
       const teams = LS.get("t_teams", []);
-      return LS.get("t_players", []).map(({ pseudo, team_id, created_at }) =>
-        ({ pseudo, team_id: team_id || null, team_name: (teams.find((t) => t.id === team_id) || {}).name || null, created_at }));
+      return LS.get("t_players", []).map(({ pseudo, team_id, format_vote, created_at }) =>
+        ({ pseudo, team_id: team_id || null, team_name: (teams.find((t) => t.id === team_id) || {}).name || null, format_vote: format_vote || null, created_at }));
     },
     async session() { return LS.get("t_admin", memAdmin) ? { email: "admin (démo)" } : null; },
     async login(email, pw) {
@@ -205,7 +206,7 @@
       validate(r);
       chk(await sb.rpc("register_player", {
         p_pseudo: r.pseudo, p_team_mode: r.teamMode, p_team_name: r.teamName || null,
-        p_team_id: r.teamMode === "join" ? r.teamId : null, p_games: r.gameIds,
+        p_team_id: r.teamMode === "join" ? r.teamId : null, p_format: r.format, p_games: r.gameIds,
       }));
     },
     async getPublicPlayers() { return chk(await sb.from("public_players").select("*").order("created_at")); },
